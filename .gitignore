@@ -1,0 +1,7 @@
+build/
+dist/
+.ifelse_api_ledger
+.DS_Store
+*.o
+*.tmp
+release-v1.0.0/

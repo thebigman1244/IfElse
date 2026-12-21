@@ -1,0 +1,11 @@
+benchmark=ifelse-local
+calculation_iterations=50000
+calculation_elapsed_ms=10.470
+calculations_per_second=4775359.451
+conversation_iterations=10000
+conversation_elapsed_ms=121.015
+conversations_per_second=82634.583
+generated_smoke_iterations=10000
+generated_smoke_elapsed_ms=0.148
+generated_smoke_calls_per_second=67758481.668
+checksum=995430127823914832
