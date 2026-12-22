@@ -7,7 +7,8 @@ export LC_ALL=C
 die() { printf 'IfElse: %s\n' "$*" >&2; exit 1; }
 usage='Usage: bash ifelse-install.sh MODEL [directory-with-downloaded-assets]
   foundation  (3gb)    v1.0.0    1.35 GB download     6 GiB free
-  reasoning   (14gb)   v2.0.0    6.30 GB download    24 GiB free'
+  reasoning   (14gb)   v2.0.0    6.30 GB download    24 GiB free
+  expert      (32gb)   v3.0.0   14.40 GB download    56 GiB free'
 if [[ $# == 1 && ( $1 == --help || $1 == --list ) ]]; then
     printf '%s\n' "$usage"
     exit 0
@@ -25,6 +26,12 @@ case "$1" in
         version=v2.0.0
         space=24
         expected=35937748cf8a487fb8ff0b99f3395313886d60fc74f8467f19e3073632a9e0e0
+        ;;
+    expert|32gb|IfElse-32GB)
+        bin=ifelse-32gb
+        version=v3.0.0
+        space=56
+        expected=5526bedc9f46076e405ee276c63bcb250cd27e3d5665fc618b9f2eecbf8475c4
         ;;
     *) die "$usage" ;;
 esac
@@ -61,8 +68,12 @@ fetch() {
 
 if [[ $bin == ifelse-3gb ]]; then
     fetch "$archive"
-else
+elif [[ $bin == ifelse-14gb ]]; then
     for part in aa ab ac ad ae af ag ah ai aj ak al; do
+        fetch "$archive.part_$part"
+    done
+else
+    for part in aa ab ac ad ae af ag ah ai aj ak al am an ao ap aq ar as at au av aw ax ay az ba; do
         fetch "$archive.part_$part"
     done
 fi
@@ -88,7 +99,7 @@ cat "${files[@]}" | tar -xzf - -C "$work"
     if [[ $bin == ifelse-3gb ]]; then
         check 0 17780631814432537083
         check 2381 9063905139166817947
-    else
+    elif [[ $bin == ifelse-14gb ]]; then
         check 0 9352074353943845371
         check 348 5468200734402644891
         check 696 7028951971823814299
@@ -98,6 +109,24 @@ cat "${files[@]}" | tar -xzf - -C "$work"
         check 2085 557561674869718011
         check 2432 7471603691196057595
         check 2778 8095032558978075291
+    else
+        check 0 15277269984667974139
+        check 397 2976066263758727067
+        check 794 9839163573037500827
+        check 1191 17701226529825385371
+        check 1588 6920388839477218939
+        check 1985 12800151407671111291
+        check 2382 18177677103420869211
+        check 2779 7854051220313860699
+        check 3176 14240259728829941339
+        check 3573 1667007194486040187
+        check 3970 4241962190669126267
+        check 4367 9950572021760793211
+        check 4764 90556999369268891
+        check 5161 13939044309650939547
+        check 5558 872162737349860091
+        check 5955 15709294233693559547
+        check 6351 4027025897891310203
     fi
 )
 [[ ! -e $bin && ! -L $bin ]] || die "$bin appeared during installation."

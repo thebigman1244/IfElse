@@ -1,0 +1,11 @@
+model=IfElse-14GB
+accuracy_cases=15
+accuracy_passed=8
+accuracy_failed=4
+accuracy_unsupported=3
+accuracy_percent=53.33
+reasoning_cases=5
+reasoning_passed=1
+code_cases=2
+code_passed=1
+context_retention=0

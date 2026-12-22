@@ -1,0 +1,104 @@
+CXX ?= c++
+CC ?= cc
+LD ?= ld
+RUSTC ?= rustc
+export CXX CC LD
+
+BUILD := build32
+IFELSE32_CPPFLAGS := -Iinclude32 -Isrc32 -Isrc -Iinclude -Igenerated32/cpp
+CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -pedantic
+CFLAGS ?= -std=c11 -O2 -Wall -Wextra -pedantic
+
+IFELSE32_TARGET_BYTES ?= 32000000000
+IFELSE32_RULES ?= 8192
+IFELSE32_BRANCHES ?= 8
+IFELSE32_OPERATIONS ?= 1
+IFELSE32_SEED ?= 32000000000
+IFELSE32_SHARDS ?= 16
+IFELSE_API_BUDGET_USD ?= 1
+IFELSE_API_TARGET_USD ?= 0.5
+export IFELSE_API_BUDGET_USD IFELSE_API_TARGET_USD
+
+CORE_OBJECTS := $(BUILD)/main32.o $(BUILD)/engine32.o $(BUILD)/expert32.o $(BUILD)/calculator32.o $(BUILD)/knowledge32.o $(BUILD)/c_bridge32.o
+COMPACT_OBJECTS := $(CORE_OBJECTS) $(BUILD)/catalog_stub32.o
+
+.PHONY: all compact generate32 full test test-full bench-full verify manifest32 api-status32 package clean-build32
+
+all: compact
+
+compact: $(BUILD)/ifelse-32gb-compact $(BUILD)/api_budget
+
+$(BUILD):
+	mkdir -p $(BUILD)
+
+$(BUILD)/main32.o: src32/main.cpp include32/ifelse32.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE32_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/engine32.o: src32/engine.cpp include32/ifelse32.h src32/expert.h src/calculator.h src/knowledge_catalog.h src/catalog_runtime.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE32_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/expert32.o: src32/expert.cpp src32/expert.h src/calculator.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE32_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/calculator32.o: src/calculator.cpp src/calculator.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE32_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/knowledge32.o: src/knowledge_catalog.cpp src/knowledge_catalog.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE32_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/c_bridge32.o: src/c_bridge.c | $(BUILD)
+	$(CC) $(CPPFLAGS) $(IFELSE32_CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/catalog_stub32.o: src/catalog_stub.cpp src/catalog_runtime.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE32_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/catalog_dynamic32.o: src32/catalog_dynamic.cpp src/catalog_runtime.h generated32/cpp/shards.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE32_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/ifelse-32gb-compact: $(COMPACT_OBJECTS)
+	$(CXX) $(CXXFLAGS) $(COMPACT_OBJECTS) -o $@
+
+$(BUILD)/api_budget: tools/api_budget.cpp | $(BUILD)
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+$(BUILD)/generate: tools/generate.cpp | $(BUILD)
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+generate32: $(BUILD)/generate
+	./$(BUILD)/generate --output generated32 --target-bytes $(IFELSE32_TARGET_BYTES) --rules-per-module $(IFELSE32_RULES) --branches $(IFELSE32_BRANCHES) --operations $(IFELSE32_OPERATIONS) --seed $(IFELSE32_SEED) --shards $(IFELSE32_SHARDS) --symbol-prefix ifelse32
+
+full: compact $(BUILD)/catalog_dynamic32.o
+	tools/build32.sh
+
+test: compact
+	IFELSE_BIN=./$(BUILD)/ifelse-32gb-compact tests32/run_tests.sh
+
+test-full: full
+	mkdir -p benchmarks32
+	tools/build32_selftest.sh
+	tests32/run_full_tests.sh > benchmarks32/full_test_results.txt
+	cat benchmarks32/full_test_results.txt
+
+bench-full: full
+	mkdir -p benchmarks32
+	tools/build32_bench.sh
+	tools/build32_startup.sh
+	tools/build32_selftest.sh
+	tools/run32_benchmarks.sh
+
+verify:
+	mkdir -p benchmarks32
+	tools/verify32_source.sh > benchmarks32/source_audit.txt
+	cat benchmarks32/source_audit.txt
+
+manifest32:
+	tools/manifest32.sh
+
+api-status32: $(BUILD)/api_budget
+	IFELSE_API_LEDGER=.ifelse_api_ledger ./$(BUILD)/api_budget status
+
+package: verify manifest32
+	tools/package32_release.sh
+
+clean-build32:
+	rm -rf $(BUILD) dist32

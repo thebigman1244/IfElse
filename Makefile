@@ -10,7 +10,7 @@ BUILD := build
 CORE_OBJECTS := $(BUILD)/main.o $(BUILD)/engine.o $(BUILD)/calculator.o $(BUILD)/knowledge_catalog.o $(BUILD)/c_bridge.o
 COMPACT_OBJECTS := $(CORE_OBJECTS) $(BUILD)/catalog_stub.o
 
-.PHONY: all compact test test-full full run-full catalog generate generate-smoke generate-knowledge verify bench bench-full package clean clean-catalog full14 test-full14 bench-full14 generate14 verify14 manifest14 api-status14 package14
+.PHONY: all compact test test-full full run-full catalog generate generate-smoke generate-knowledge verify bench bench-full package clean clean-catalog full14 test-full14 bench-full14 generate14 verify14 manifest14 api-status14 package14 full32 test32 test-full32 bench-full32 generate32 verify32 manifest32 api-status32 package32 clean32
 
 all: compact $(BUILD)/api_budget
 
@@ -132,3 +132,33 @@ api-status14:
 
 package14:
 	$(MAKE) -f Makefile14 package
+
+full32:
+	$(MAKE) -f Makefile32 full
+
+test32:
+	$(MAKE) -f Makefile32 test
+
+test-full32:
+	$(MAKE) -f Makefile32 test-full
+
+bench-full32:
+	$(MAKE) -f Makefile32 bench-full
+
+generate32:
+	$(MAKE) -f Makefile32 generate32
+
+verify32:
+	$(MAKE) -f Makefile32 verify
+
+manifest32:
+	$(MAKE) -f Makefile32 manifest32
+
+api-status32:
+	$(MAKE) -f Makefile32 api-status32
+
+package32:
+	$(MAKE) -f Makefile32 package
+
+clean32:
+	rm -rf build32 dist32

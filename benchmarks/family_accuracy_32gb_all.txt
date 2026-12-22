@@ -1,0 +1,11 @@
+model=IfElse-32GB
+accuracy_cases=15
+accuracy_passed=15
+accuracy_failed=0
+accuracy_unsupported=0
+accuracy_percent=100.00
+reasoning_cases=5
+reasoning_passed=5
+code_cases=2
+code_passed=2
+context_retention=1

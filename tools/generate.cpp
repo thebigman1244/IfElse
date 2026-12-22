@@ -7,6 +7,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace fs = std::filesystem;
@@ -23,9 +24,9 @@ std::string module_name(std::uint64_t index)
 class Generator {
 public:
     Generator(fs::path output, std::uint64_t target, unsigned rules, unsigned branches, unsigned operations,
-              std::uint64_t seed = 0, unsigned shards = 1)
+              std::uint64_t seed = 0, unsigned shards = 1, std::string symbol_prefix = "ifelse14")
         : output_(std::move(output)), target_(target), rules_per_module_(rules), branches_(branches), operations_(operations),
-          seed_(seed), shards_(shards)
+          seed_(seed), shards_(shards), symbol_prefix_(std::move(symbol_prefix))
     {
         if (target == 0 || rules == 0 || branches < 2 || operations == 0 || shards == 0) {
             throw std::runtime_error("invalid generator parameters");
@@ -80,6 +81,7 @@ private:
     unsigned operations_;
     std::uint64_t seed_;
     unsigned shards_;
+    std::string symbol_prefix_;
     std::uint64_t serial_ = 0;
 
     std::uint32_t constant()
@@ -304,19 +306,23 @@ private:
         header += "extern \"C\" {\n";
         for (unsigned int shard = 0; shard < shards_; ++shard) {
             const std::string tag = shard_tag(shard);
-            header += "unsigned long long ifelse14_shard_" + tag + "(unsigned int module,unsigned long long x);\n";
-            header += "unsigned int ifelse14_shard_" + tag + "_count();\n";
+            header += "unsigned long long " + symbol_prefix_ + "_shard_" + tag + "(unsigned int module,unsigned long long x);\n";
+            header += "unsigned int " + symbol_prefix_ + "_shard_" + tag + "_count();\n";
         }
         header += "}\n#endif\n";
 
-        std::string manifest = "#ifndef IFELSE14_SHARDS_H\n#define IFELSE14_SHARDS_H\n";
-        manifest += "static const unsigned int ifelse14_shard_count = " + std::to_string(shards_) + "U;\n";
-        manifest += "static const unsigned int ifelse14_module_count = " + std::to_string(module_count) + "U;\n";
-        manifest += "static const unsigned int ifelse14_shard_offsets[] = {";
+        std::string upper_prefix = symbol_prefix_;
+        std::transform(upper_prefix.begin(), upper_prefix.end(), upper_prefix.begin(), [](unsigned char character) {
+            return static_cast<char>(std::toupper(character));
+        });
+        std::string manifest = "#ifndef " + upper_prefix + "_SHARDS_H\n#define " + upper_prefix + "_SHARDS_H\n";
+        manifest += "static const unsigned int " + symbol_prefix_ + "_shard_count = " + std::to_string(shards_) + "U;\n";
+        manifest += "static const unsigned int " + symbol_prefix_ + "_module_count = " + std::to_string(module_count) + "U;\n";
+        manifest += "static const unsigned int " + symbol_prefix_ + "_shard_offsets[] = {";
         for (unsigned int shard = 0; shard <= shards_; ++shard) {
             manifest += (shard == 0 ? "" : ",") + std::to_string(offsets[shard]) + "U";
         }
-        manifest += "};\nstatic const unsigned int ifelse14_shard_counts[] = {";
+        manifest += "};\nstatic const unsigned int " + symbol_prefix_ + "_shard_counts[] = {";
         for (unsigned int shard = 0; shard < shards_; ++shard) {
             manifest += (shard == 0 ? "" : ",") + std::to_string(offsets[shard + 1] - offsets[shard]) + "U";
         }
@@ -332,9 +338,9 @@ private:
                 source += "ifelse_" + module_name(index) + ",\n";
             }
             source += "};\n";
-            source += "extern \"C\" unsigned long long ifelse14_shard_" + tag + "(unsigned int module,unsigned long long x){\n";
+            source += "extern \"C\" unsigned long long " + symbol_prefix_ + "_shard_" + tag + "(unsigned int module,unsigned long long x){\n";
             source += "if(module>=sizeof(functions)/sizeof(functions[0])){return 0;}else{return functions[module](x);}}\n";
-            source += "extern \"C\" unsigned int ifelse14_shard_" + tag + "_count(){return " +
+            source += "extern \"C\" unsigned int " + symbol_prefix_ + "_shard_" + tag + "_count(){return " +
                       std::to_string(offsets[shard + 1] - offsets[shard]) + "U;}\n";
             write_file(output_ / "cpp" / ("shard_" + tag + ".cpp"), source);
         }
@@ -368,7 +374,7 @@ std::uint64_t number(const std::string& text)
 
 void usage()
 {
-    std::cout << "generate --output DIR [--target-bytes N] [--rules-per-module N] [--branches N] [--operations N] [--seed N] [--shards N]\n"
+    std::cout << "generate --output DIR [--target-bytes N] [--rules-per-module N] [--branches N] [--operations N] [--seed N] [--shards N] [--symbol-prefix PREFIX]\n"
               << "generate --output DIR --smoke-only\n";
 }
 
@@ -384,6 +390,7 @@ int main(int argc, char** argv)
         unsigned operations = 1;
         std::uint64_t seed = 0;
         unsigned shards = 1;
+        std::string symbol_prefix = "ifelse14";
         bool smoke = false;
         for (int index = 1; index < argc; ++index) {
             std::string argument = argv[index];
@@ -413,11 +420,13 @@ int main(int argc, char** argv)
                 seed = number(value);
             } else if (argument == "--shards") {
                 shards = static_cast<unsigned>(number(value));
+            } else if (argument == "--symbol-prefix") {
+                symbol_prefix = value;
             } else {
                 throw std::runtime_error("unknown argument: " + argument);
             }
         }
-        Generator generator(output, target, rules, branches, operations, seed, shards);
+        Generator generator(output, target, rules, branches, operations, seed, shards, symbol_prefix);
         if (smoke) {
             generator.smoke_only();
         } else {

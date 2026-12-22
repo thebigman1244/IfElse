@@ -1,0 +1,9 @@
+project_ledger_committed_usd=0.000000
+project_ledger_pending_estimated_usd=0.000000
+project_ledger_total_reserved_usd=0.000000
+project_ledger_records=0
+project_budget_usd=1.000000
+project_target_usd=0.500000
+project_runtime_api_calls=0
+generation_method=local_generator
+account_level_api_expenditure=not_observable_from_repository
