@@ -43,8 +43,8 @@ public:
     {
         fs::create_directories(output_ / "cpp");
         fs::create_directories(output_ / "rust");
+        check_destination();
         write_smoke();
-        remove_old_modules();
 
         std::uint64_t module_bytes = 0;
         std::uint64_t module_count = 0;
@@ -249,19 +249,17 @@ private:
         write_file(output_ / "rust" / "smoke.rs", rust);
     }
 
-    void remove_old_modules()
+    void check_destination() const
     {
         for (const auto& entry : fs::directory_iterator(output_ / "cpp")) {
-            std::string filename = entry.path().filename().string();
-            if ((filename.rfind("module_", 0) == 0 || filename.rfind("shard_", 0) == 0) &&
-                entry.path().extension() == ".cpp") {
-                fs::remove(entry.path());
+            const auto filename = entry.path().filename().string();
+            const bool source = entry.path().extension() == ".cpp" &&
+                (filename.rfind("module_", 0) == 0 || filename.rfind("shard_", 0) == 0);
+            if (source || filename == "catalog.cpp" || filename == "catalog.h" ||
+                filename == "shards.h" || filename == "shards.txt") {
+                throw std::runtime_error("catalog files exist, choose a fresh directory or resume compilation");
             }
         }
-        fs::remove(output_ / "cpp" / "catalog.cpp");
-        fs::remove(output_ / "cpp" / "catalog.h");
-        fs::remove(output_ / "cpp" / "shards.h");
-        fs::remove(output_ / "cpp" / "shards.txt");
     }
 
     void write_catalog(std::uint64_t module_count)
@@ -432,9 +430,6 @@ int main(int argc, char** argv)
         }
         if (fs::exists("generated") && fs::exists(output) && fs::equivalent(output, "generated")) {
             throw std::runtime_error("refusing to write the Foundation catalog");
-        }
-        if (!smoke && fs::exists(output / "cpp" / "module_00000.cpp")) {
-            throw std::runtime_error("catalog already exists; use a fresh output directory or resume compilation");
         }
         Generator generator(output, target, rules, branches, operations, seed, shards, symbol_prefix);
         if (smoke) {

@@ -66,4 +66,4 @@ The scripts enforce a 20 GiB free disk floor and check a 5% memory threshold whe
 
 If the full test executable already exists, run `tests70/run_full_tests.sh`. Otherwise run `tools/build70_selftest.sh` first with the required objects present. The [reference test](../benchmarks70/full_test_results.txt) checks all modules twice at input 42 and produces checksum `12643193137440655741`.
 
-The [source auditor](../tools/verify70_source.sh) needs all generated files. Run `tools/verify70_source.sh` to print its report without replacing the tracked audit. Run `make -f Makefile70 test` for compact tests. The [four-generation runner](../benchmarks70/README.md) requires the repository and all four built models.
+The [source auditor](../tools/verify70_source.sh) needs all generated files. Run `tools/verify70_source.sh` to print its report without replacing the tracked audit. Run `make -f Makefile70 test` for compact tests and generator destination checks in the current checkout. The [four-generation runner](../benchmarks70/README.md) requires the repository and all four built models.

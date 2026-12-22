@@ -76,8 +76,9 @@ generate70: $(BUILD)/generate
 full: compact $(BUILD)/catalog_dynamic70.o
 	tools/build70.sh
 
-test: compact
+test: compact $(BUILD)/generate
 	IFELSE_BIN=./$(BUILD)/ifelse-70gb-compact tests70/run_tests.sh
+	tests70/generator.sh
 
 test-full: full
 	mkdir -p benchmarks70
