@@ -21,6 +21,17 @@ The **Large Conditional Model (LCM)** architecture separates response selection 
 
 The 3 GB designation refers to the size of the generated C++ source. The compiled catalog occupies about 3.56 GB on disk. Memory use depends on which modules the process accesses.
 
+## Model family
+
+| Model | Status | Generated source | Distribution |
+|---|---|---:|---|
+| IfElse-3GB | released as v1.0.0 | 3,000,460,098 bytes | original release and committed source catalog |
+| IfElse-14GB | new generation | 14,001,155,021 bytes | v2.0.0 compiled and source release assets |
+| IfElse-32GB | planned | not generated | not released |
+| IfElse-70GB | planned | not generated | not released |
+
+IfElse-14GB uses a separate `generated14` catalog, `build14` build tree, and eight independently loadable shards totaling 16,611,473,584 compiled bytes. Its generated tree is distributed as compressed source release assets rather than committed as large Git blobs; the original 3 GB catalog remains in Git. See [the 14 GB guide](README_14GB.md) and [the shared family results](benchmarks/family_results.txt).
+
 ## Installation
 
 For prebuilt macOS ARM64 binaries, check [GitHub Releases](https://github.com/thebigman1244/IfElse-3GB/releases). If you download a release archive, save its accompanying `SHA256SUMS` file in the same directory and run `shasum -a 256 -c SHA256SUMS` before extracting it. Launch `./ifelse-3gb` from the extracted directory.
@@ -103,6 +114,8 @@ The [recorded full-build benchmark](benchmarks/full_results.txt) ran on macOS AR
 
 The warm test repeatedly accesses one module. The direct test accesses a different module on each call, so the two rates reflect different memory access patterns. Neither test measures answer quality. See the [benchmark implementation](benchmarks/full_bench.cpp) for the exact workloads.
 
+The sequential shared comparison uses the same accuracy cases, startup harness, response loops, and all-module self-tests for both generations. See [the family results](benchmarks/family_results.txt).
+
 ## Reproducing the results
 
 The test suite requires Rust for its generated-code smoke test. Run these targets from the repository root.
@@ -114,6 +127,8 @@ make bench-full
 ```
 
 The full self-test calls each module twice with input `42`, checks reference outputs for the first and last modules, and compares a conversational reply with a direct catalog call. The [recorded test run](benchmarks/full_test_results.txt) produced an aggregate checksum of `4395663707413328957` across all 2,382 modules.
+
+The IfElse-14GB generation, sharded build, complete tests, and benchmarks are documented in [the 14 GB guide](README_14GB.md).
 
 ## Scope and limitations
 
