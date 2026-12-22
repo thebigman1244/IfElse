@@ -33,18 +33,19 @@ for shard in 00 01 02 03 04 05 06 07; do
     }
 done
 # Never clear an existing release or an arbitrary caller-supplied directory.
-mkdir -p "$(dirname -- "$out")"
+parent=$(dirname -- "$out")
+mkdir -p "$parent"
+available_kb=$(df -k "$parent" | awk 'NR == 2 {print $4}')
+if [ "$available_kb" -lt "$package_min_free_kb" ]; then
+    echo "insufficient free disk for packaging: ${available_kb} KiB available, ${package_min_free_kb} KiB required" >&2
+    exit 1
+fi
 mkdir -- "$out" || {
     echo "Choose a new output directory for this build: $out" >&2
     exit 1
 }
 out=$(CDPATH='' cd "$out" && pwd)
 work="$out/.work"
-available_kb=$(df -k "$out" | awk 'NR == 2 {print $4}')
-if [ "$available_kb" -lt "$package_min_free_kb" ]; then
-    echo "insufficient free disk for packaging: ${available_kb} KiB available, ${package_min_free_kb} KiB required" >&2
-    exit 1
-fi
 mkdir "$work"
 
 stage="$work/$name"
