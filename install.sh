@@ -6,9 +6,10 @@ export LC_ALL=C
 
 die() { printf 'IfElse: %s\n' "$*" >&2; exit 1; }
 usage='Usage: bash ifelse-install.sh MODEL [directory-with-downloaded-assets]
-  foundation  (3gb)    v1.0.0    1.35 GB download     6 GiB free
-  reasoning   (14gb)   v2.0.0    6.30 GB download    24 GiB free
-  expert      (32gb)   v3.0.0   14.40 GB download    56 GiB free'
+  foundation  (3gb)    v1.0.0    1.35 GB download     6 GiB online  /   4 GiB offline
+  reasoning   (14gb)   v2.0.0    6.30 GB download    24 GiB online  /  17 GiB offline
+  expert      (32gb)   v3.0.0   14.40 GB download    56 GiB online  /  37 GiB offline
+Space is additional free disk in the destination.'
 if [[ $# == 1 && ( $1 == --help || $1 == --list ) ]]; then
     printf '%s\n' "$usage"
     exit 0

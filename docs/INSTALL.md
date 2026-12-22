@@ -136,5 +136,5 @@ Continue inside `ifelse-source` with the [Expert build guide](BUILD32.md). Skip 
 - **Wrong architecture**. Check `uname -m` for `arm64`. Use a native terminal on an Apple silicon Mac.
 - **Download interrupted**. Retry or use offline mode to keep individual parts. The automatic installer retries transient curl failures.
 - **macOS blocks execution**. Respect local security policy. Use a source build if the distributed launcher cannot run.
-- **Missing library or unexpected zero**. Run `unset IFELSE_CATALOG_PATH`, then check `shasum -a 256 -c SHA256SUMS` inside the installed folder. Restore the complete matching release if any file fails. Reasoning and Expert can print its module count even when a shard is absent.
+- **Missing library or unexpected zero**. Run `unset IFELSE_CATALOG_PATH`, then check `shasum -a 256 -c SHA256SUMS` inside the installed folder. Restore the complete matching release if any file fails. Both sharded launchers can report a module count even when a shard is absent.
 - **Move or uninstall**. Move the entire installed directory as a unit, or move just that directory to the Trash. No global executable or background process is installed.
