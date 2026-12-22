@@ -1,4 +1,4 @@
-# <img src="docs/assets/logo.svg" width="30" height="30" align="absmiddle" alt=""> IfElse
+# <img src="docs/assets/logo.svg" width="30" height="30" align="absmiddle" alt="Branch symbol"> IfElse
 
 IfElse is a family of Large Conditional Models (LCMs). The first release shipped with 3 GB of generated C++ built around `if` and `else`. The second shipped with 14 GB. Both run offline on a CPU without trained weights.
 
