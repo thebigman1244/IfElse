@@ -1,10 +1,10 @@
-generator=tools/generate.cpp
+generator=tools/generate70.cpp
 target_bytes=70000000000
 rules_per_module=8192
 branches=8
 operations=1
 seed=70000000000
-shards=16
+shards=64
 module_files=8588
 module_bytes=70002325252
 00 0 135

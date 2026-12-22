@@ -67,6 +67,9 @@ $(BUILD)/api_budget: tools/api_budget.cpp | $(BUILD)
 $(BUILD)/generate: tools/generate70.cpp | $(BUILD)
 	$(CXX) $(CXXFLAGS) $< -o $@
 
+$(BUILD)/response_latency: benchmarks/response_latency.cpp | $(BUILD)
+	$(CXX) $(CXXFLAGS) $< -o $@
+
 generate70: $(BUILD)/generate
 	./$(BUILD)/generate --output generated70 --target-bytes $(IFELSE70_TARGET_BYTES) --rules-per-module $(IFELSE70_RULES) --branches $(IFELSE70_BRANCHES) --operations $(IFELSE70_OPERATIONS) --seed $(IFELSE70_SEED) --shards $(IFELSE70_SHARDS) --symbol-prefix ifelse70
 
@@ -79,7 +82,9 @@ test: compact
 test-full: full
 	mkdir -p benchmarks70
 	tools/build70_selftest.sh
-	tests70/run_full_tests.sh > benchmarks70/full_test_results.txt
+	@set -e; report=benchmarks70/full_test_results.txt.tmp.$$$$; \
+	trap 'rm -f "$$report"' EXIT; \
+	tests70/run_full_tests.sh > "$$report"; mv "$$report" benchmarks70/full_test_results.txt
 	cat benchmarks70/full_test_results.txt
 
 bench-full: full
@@ -91,7 +96,9 @@ bench-full: full
 
 verify:
 	mkdir -p benchmarks70
-	tools/verify70_source.sh > benchmarks70/source_audit.txt
+	@set -e; report=benchmarks70/source_audit.txt.tmp.$$$$; \
+	trap 'rm -f "$$report"' EXIT; \
+	tools/verify70_source.sh > "$$report"; mv "$$report" benchmarks70/source_audit.txt
 	cat benchmarks70/source_audit.txt
 
 manifest70:

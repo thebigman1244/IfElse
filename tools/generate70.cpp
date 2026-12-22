@@ -384,7 +384,7 @@ void usage()
 int main(int argc, char** argv)
 {
     try {
-        fs::path output = "generated";
+        fs::path output;
         std::uint64_t target = 3000000000ULL;
         unsigned rules = 2048;
         unsigned branches = 8;
@@ -426,6 +426,15 @@ int main(int argc, char** argv)
             } else {
                 throw std::runtime_error("unknown argument: " + argument);
             }
+        }
+        if (output.empty()) {
+            throw std::runtime_error("specify --output DIR or use tools/generate70.sh");
+        }
+        if (fs::exists("generated") && fs::exists(output) && fs::equivalent(output, "generated")) {
+            throw std::runtime_error("refusing to write the Foundation catalog");
+        }
+        if (!smoke && fs::exists(output / "cpp" / "module_00000.cpp")) {
+            throw std::runtime_error("catalog already exists; use a fresh output directory or resume compilation");
         }
         Generator generator(output, target, rules, branches, operations, seed, shards, symbol_prefix);
         if (smoke) {

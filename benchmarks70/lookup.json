@@ -1,0 +1,318 @@
+[
+  {
+    "version": "IfElse-3GB 1.0.0 (local conditional parody)",
+    "sha256": "287755ad87f57e87ef31d4842618dbec6c57cc0319aacc5bd986e3d6e910685e",
+    "passed": 2,
+    "answers": [
+      {
+        "prompt": "capital of France",
+        "expected": "The capital of France is Paris.",
+        "actual": "The capital of France is Paris. The croissants have declined to comment.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Japan",
+        "expected": "The capital of Japan is Tokyo.",
+        "actual": "The capital of Japan is Tokyo.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Canada",
+        "expected": "The capital of Canada is Ottawa.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Italy",
+        "expected": "The capital of Italy is Rome.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Germany",
+        "expected": "The capital of Germany is Berlin.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Norway",
+        "expected": "The capital of Norway is Oslo.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Morocco",
+        "expected": "The capital of Morocco is Rabat.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Kenya",
+        "expected": "The capital of Kenya is Nairobi.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Ireland",
+        "expected": "The capital of Ireland is Dublin.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Peru",
+        "expected": "The capital of Peru is Lima.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Austria",
+        "expected": "The capital of Austria is Vienna.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Chile",
+        "expected": "The capital of Chile is Santiago.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "version": "IfElse-14GB 2.0.0 (local conditional parody)",
+    "sha256": "068238ee4cd1402688258617ac21982e3684442ecaf24598f2cb986da34f91a2",
+    "passed": 3,
+    "answers": [
+      {
+        "prompt": "capital of France",
+        "expected": "The capital of France is Paris.",
+        "actual": "The capital of France is Paris.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Japan",
+        "expected": "The capital of Japan is Tokyo.",
+        "actual": "The capital of Japan is Tokyo.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Canada",
+        "expected": "The capital of Canada is Ottawa.",
+        "actual": "The capital of Canada is Ottawa.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Italy",
+        "expected": "The capital of Italy is Rome.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Germany",
+        "expected": "The capital of Germany is Berlin.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Norway",
+        "expected": "The capital of Norway is Oslo.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Morocco",
+        "expected": "The capital of Morocco is Rabat.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Kenya",
+        "expected": "The capital of Kenya is Nairobi.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Ireland",
+        "expected": "The capital of Ireland is Dublin.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Peru",
+        "expected": "The capital of Peru is Lima.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Austria",
+        "expected": "The capital of Austria is Vienna.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Chile",
+        "expected": "The capital of Chile is Santiago.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "version": "IfElse-32GB 3.0.0 (local conditional parody)",
+    "sha256": "9285066f92252fd88a7a206440608123a815eac68ff2d551a51e546552859937",
+    "passed": 6,
+    "answers": [
+      {
+        "prompt": "capital of France",
+        "expected": "The capital of France is Paris.",
+        "actual": "The capital of France is Paris.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Japan",
+        "expected": "The capital of Japan is Tokyo.",
+        "actual": "The capital of Japan is Tokyo.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Canada",
+        "expected": "The capital of Canada is Ottawa.",
+        "actual": "The capital of Canada is Ottawa.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Italy",
+        "expected": "The capital of Italy is Rome.",
+        "actual": "The capital of Italy is Rome.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Germany",
+        "expected": "The capital of Germany is Berlin.",
+        "actual": "The capital of Germany is Berlin.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Norway",
+        "expected": "The capital of Norway is Oslo.",
+        "actual": "The capital of Norway is Oslo.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Morocco",
+        "expected": "The capital of Morocco is Rabat.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Kenya",
+        "expected": "The capital of Kenya is Nairobi.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Ireland",
+        "expected": "The capital of Ireland is Dublin.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Peru",
+        "expected": "The capital of Peru is Lima.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Austria",
+        "expected": "The capital of Austria is Vienna.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Chile",
+        "expected": "The capital of Chile is Santiago.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "version": "IfElse-70GB 4.0.0 (local conditional parody)",
+    "sha256": "a8dde49f3950131d38e265526b790f1a8014fcb5008f3690e213294893fab08e",
+    "passed": 9,
+    "answers": [
+      {
+        "prompt": "capital of France",
+        "expected": "The capital of France is Paris.",
+        "actual": "The capital of France is Paris.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Japan",
+        "expected": "The capital of Japan is Tokyo.",
+        "actual": "The capital of Japan is Tokyo.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Canada",
+        "expected": "The capital of Canada is Ottawa.",
+        "actual": "The capital of Canada is Ottawa.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Italy",
+        "expected": "The capital of Italy is Rome.",
+        "actual": "The capital of Italy is Rome.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Germany",
+        "expected": "The capital of Germany is Berlin.",
+        "actual": "The capital of Germany is Berlin.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Norway",
+        "expected": "The capital of Norway is Oslo.",
+        "actual": "The capital of Norway is Oslo.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Morocco",
+        "expected": "The capital of Morocco is Rabat.",
+        "actual": "The capital of Morocco is Rabat.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Kenya",
+        "expected": "The capital of Kenya is Nairobi.",
+        "actual": "The capital of Kenya is Nairobi.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Ireland",
+        "expected": "The capital of Ireland is Dublin.",
+        "actual": "The capital of Ireland is Dublin.",
+        "passed": true
+      },
+      {
+        "prompt": "capital of Peru",
+        "expected": "The capital of Peru is Lima.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Austria",
+        "expected": "The capital of Austria is Vienna.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      },
+      {
+        "prompt": "capital of Chile",
+        "expected": "The capital of Chile is Santiago.",
+        "actual": "The CLI does not call an API or the internet at runtime.",
+        "passed": false
+      }
+    ]
+  }
+]

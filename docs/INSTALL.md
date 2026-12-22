@@ -1,6 +1,6 @@
 # Install IfElse
 
-[Foundation release](https://github.com/thebigman1244/IfElse/releases/tag/v1.0.0) · [Reasoning release](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) · [Expert release](https://github.com/thebigman1244/IfElse/releases/tag/v3.0.0) · [Frontier build guide](BUILD70.md) · [Installer source](../install.sh)
+[Foundation release](https://github.com/thebigman1244/IfElse/releases/tag/v1.0.0) · [Reasoning release](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) · [Expert release](https://github.com/thebigman1244/IfElse/releases/tag/v3.0.0) · [Frontier release](https://github.com/thebigman1244/IfElse/releases/tag/v4.0.0) · [Installer source](../install.sh)
 
 The first three prebuilt models and the Frontier compact launcher run on **Apple silicon Macs**. Frontier's complete catalog is a local source build. The installer uses the system shell, curl, tar and shasum. Run it in a writable folder you control. It needs no administrator access and changes no shell settings.
 
@@ -9,10 +9,10 @@ The first three prebuilt models and the Frontier compact launcher run on **Apple
 | `foundation` | 1.35 GB · 1 archive | 3.56 GB | 6 GiB | 4 GiB |
 | `reasoning` | 6.30 GB · 12 parts | 16.61 GB | 24 GiB | 17 GiB |
 | `expert` | 14.40 GB · 27 parts | 37.97 GB | 56 GiB | 37 GiB |
-| `frontier-compact` | compact archive · catalog stub | 0 | 2 GiB | 1 GiB |
-| `frontier` | deterministic source archive | 64 libraries after local build | 300 GiB | 300 GiB |
+| `frontier-compact` | 478,501 B · compact | None | 1 GiB | 1 GiB |
+| `frontier` | 640,216 B · generator | 72.89 GB after build | 300 GiB | 300 GiB |
 
-The online check includes temporary downloads. Offline figures are **additional** space after downloading the parts. The reference Mac has 16 GB RAM. The [full-sweep measurements](../benchmarks/README.md) describe process memory during a test. Minimum system RAM remains unmeasured. Source parts are only for developers. Linux, Intel Macs and Windows have no tested binary here.
+The online check includes temporary downloads. Offline figures are **additional** space after downloading the parts. The reference Mac has 16 GB RAM. The [full-sweep measurements](../benchmarks/README.md) describe process memory during a test. Minimum system RAM remains unmeasured. Linux, Intel Macs and Windows have no tested binary here.
 
 ## Automatic installation
 
@@ -54,21 +54,25 @@ bash ifelse-install.sh expert
 
 Expected result for module 0 is `15277269984667974139`. Try [the Expert walkthrough](../README_32GB.md). Use `/quit` to leave any model.
 
-**Frontier compact** installs the text engine without the large catalog into `ifelse-70gb/`.
+**Frontier compact** installs the text engine into `ifelse-70gb/`. It has no catalog and uses a default handler when no keyword matches. Try the [worked examples](../README_70GB.md).
 
 ```sh
 bash ifelse-install.sh frontier-compact
 ./ifelse-70gb/ifelse-70gb --calc '(8+4)*2'
+./ifelse-70gb/ifelse-70gb
 ```
 
-**Frontier complete** downloads the deterministic source archive and builds all 8,588 modules locally. Allow 300 GiB free and several hours; the installer checks the archive, runs the resource-guarded build and verifies the first and last catalog answers before moving the result into place.
+**Frontier complete** builds all 8,588 modules locally. Use a **different directory** from the compact install. Both create `ifelse-70gb/`. Allow 300 GiB free and several hours with Xcode Command Line Tools installed. The installer checks the source archive, verifies every module against the published hashes and tests both endpoints before moving the build into place.
 
 ```sh
 bash ifelse-install.sh frontier
 ./ifelse-70gb/ifelse-70gb --stats
+./ifelse-70gb/ifelse-70gb
 ```
 
-The installer checks the ordered archive stream against a pinned SHA-256 before extraction, verifies the internal file list and tests the first and last modules. It also exercises every shard of Reasoning and Expert. These checks can take several minutes. The installer discards its own temporary downloads on exit. It leaves existing installs alone.
+If compilation stops, keep the working folder printed by the installer and follow [build recovery](BUILD70.md#resume-compilation). The full installation retains source and intermediate objects.
+
+For the earlier releases, the installer checks the ordered archive stream against a pinned SHA-256 before extraction, verifies the internal file list and tests the first and last modules. It also exercises every shard of Reasoning and Expert. These checks can take several minutes. The installer discards its own temporary downloads on exit. It leaves existing installs alone.
 
 ## Manual downloads and offline installation
 
@@ -77,17 +81,27 @@ Download the [installer](https://raw.githubusercontent.com/thebigman1244/IfElse/
 - **Foundation** needs the [macOS archive](https://github.com/thebigman1244/IfElse/releases/download/v1.0.0/ifelse-3gb-v1.0.0-macos-arm64.tar.gz) and [SHA256SUMS](https://github.com/thebigman1244/IfElse/releases/download/v1.0.0/SHA256SUMS).
 - **Reasoning** needs the 12 [macOS parts](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) ending in `.part_aa` through `.part_al` and [SHA256SUMS](https://github.com/thebigman1244/IfElse/releases/download/v2.0.0/SHA256SUMS). Skip files with `-source` in the name.
 - **Expert** needs the 27 [macOS parts](https://github.com/thebigman1244/IfElse/releases/tag/v3.0.0) ending in `.part_aa` through `.part_az` **and** `.part_ba`, plus [SHA256SUMS](https://github.com/thebigman1244/IfElse/releases/download/v3.0.0/SHA256SUMS). Skip the 35 source parts.
-- **Frontier compact** needs `ifelse-70gb-v4.0.0-macos-arm64-compact.tar.gz` and `ARCHIVE_SHA256SUMS`.
-- **Frontier complete** needs `ifelse-70gb-v4.0.0-source-generator.tar.gz` and `ARCHIVE_SHA256SUMS`; the subsequent local build needs the space listed above.
+- **Frontier compact** needs the [macOS compact package](https://github.com/thebigman1244/IfElse/releases/download/v4.0.0/ifelse-70gb-v4.0.0-macos-arm64-compact.tar.gz) and [ARCHIVE_SHA256SUMS](https://github.com/thebigman1244/IfElse/releases/download/v4.0.0/ARCHIVE_SHA256SUMS).
+- **Frontier complete** needs the [source generator](https://github.com/thebigman1244/IfElse/releases/download/v4.0.0/ifelse-70gb-v4.0.0-source-generator.tar.gz) and [ARCHIVE_SHA256SUMS](https://github.com/thebigman1244/IfElse/releases/download/v4.0.0/ARCHIVE_SHA256SUMS). Install the compiler before going offline.
 
-Check the files, then pass the directory to the script. Substitute `foundation` or `reasoning` for an earlier model. This mode makes no downloads. A failed part check identifies which file to fetch again.
+For Frontier choose **one** of the following commands. The installer checks the selected archive against the list and its own pinned digest.
+
+```sh
+bash ifelse-install.sh frontier-compact ./assets
+```
+
+```sh
+bash ifelse-install.sh frontier ./assets
+```
+
+For Expert, check the parts, then pass their directory to the script. Substitute `foundation` or `reasoning` for an earlier model. This mode makes no downloads. A failed part check identifies which file to fetch again.
 
 ```sh
 (cd assets && shasum -a 256 -c SHA256SUMS) &&
 bash ifelse-install.sh expert ./assets
 ```
 
-For a script-free install, follow the manual commands in the [v1 notes](../RELEASE_NOTES_v1.0.0.md), [v2 notes](../RELEASE_NOTES_v2.0.0.md) or [Expert verification guide](RELEASE32.md).
+For a script-free install, follow the manual commands in the [v1 notes](../RELEASE_NOTES_v1.0.0.md), [v2 notes](../RELEASE_NOTES_v2.0.0.md), [Expert verification guide](RELEASE32.md) or [Frontier verification guide](RELEASE70.md).
 
 ## Compact build
 
@@ -96,7 +110,7 @@ With Git, make and a C++17 toolchain (Xcode Command Line Tools on macOS), try al
 ```sh
 git clone --filter=blob:none --depth 1 --sparse https://github.com/thebigman1244/IfElse.git
 cd IfElse
-git sparse-checkout set Makefile Makefile14 Makefile32 Makefile70 include include14 include32 include70 src src14 src32 src70 tools tests tests14 tests32 tests70
+git sparse-checkout set include include14 include32 include70 src src14 src32 src70 tools tests tests14 tests32 tests70
 make compact
 make -f Makefile14 compact
 make -f Makefile32 compact
@@ -130,7 +144,7 @@ Continue in `ifelse-source` with the [Reasoning build guide](BUILD14.md). The ar
 
 ## Expert source archive
 
-Download the 35 [v3 source parts](https://github.com/thebigman1244/IfElse/releases/tag/v3.0.0) ending in `.part_aa` through `.part_az` and `.part_ba` through `.part_bi`. Include [SOURCE_SHA256SUMS](https://github.com/thebigman1244/IfElse/releases/download/v3.0.0/SOURCE_SHA256SUMS) and [ARCHIVE_SHA256SUMS](https://github.com/thebigman1244/IfElse/releases/download/v3.0.0/ARCHIVE_SHA256SUMS). Work in a fresh folder. The 18.61 GB download includes all three generated trees, about 49 GB of module source. GitHub’s automatic ZIP and tarball omit the larger two.
+Download the 35 [v3 source parts](https://github.com/thebigman1244/IfElse/releases/tag/v3.0.0) ending in `.part_aa` through `.part_az` and `.part_ba` through `.part_bi`. Include [SOURCE_SHA256SUMS](https://github.com/thebigman1244/IfElse/releases/download/v3.0.0/SOURCE_SHA256SUMS) and [ARCHIVE_SHA256SUMS](https://github.com/thebigman1244/IfElse/releases/download/v3.0.0/ARCHIVE_SHA256SUMS). Work in a fresh folder. The 18.61 GB download includes the first three generated trees, about 49 GB of module source. GitHub’s automatic ZIP and tarball omit the larger two.
 
 These commands read the parts twice to check the combined digest and extract the files without storing a second copy of the archive.
 

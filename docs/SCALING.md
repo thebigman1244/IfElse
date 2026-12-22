@@ -1,60 +1,96 @@
 # Conditional model scaling laws
 
-[Architecture](../ARCHITECTURE.md) · [Protocol](../benchmarks/FAMILY32.md) · [Release run](../benchmarks/family_results_all.txt) · [Repeat run](../benchmarks/family_repeat_v3.txt)
+[Architecture](../ARCHITECTURE.md) · [Leaderboard](../benchmarks/README.md) · [Protocol](../benchmarks70/README.md) · [Raw measurements](../benchmarks70/family_results_v4.txt)
 
-**Expert has 2.29 times as many modules as Reasoning. Both execute 8,192 rules for one catalog call.** This generation grew the number of destinations while keeping the length of each route fixed.
+**The source grew 23.33× from Foundation to Frontier.** The full models went from 13 to 32 passes on a fixed set of 32 questions and commands. All of those gains had already arrived by Expert. Frontier more than doubled Expert’s source size and earned one more pass in five additional checks.
 
-## 1 · Capacity
+There are two experiments here. The generator changes the cost of storing and executing conditions. The handwritten engine changes which questions the program can answer. Both changed across releases, so the series cannot isolate a causal effect of source size on accuracy.
 
-Let **M** be the number of generated modules and **R** the rules in each. The [generator](../tools/generate.cpp) writes whole modules until it crosses the source target. Each rule has seven conditional tests and a final fallback. One arm updates an unsigned integer. The total number of rule bodies is exactly **M × R**.
+## Capacity
 
-| Quantity | Foundation | Reasoning | Expert |
-|:--|--:|--:|--:|
-| Modules · M | 2,382 | 2,779 | 6,352 |
-| Rules per module · R | 2,048 | 8,192 | 8,192 |
-| Rule bodies · M × R | 4,878,336 | 22,765,568 | 52,035,584 |
-| Generated module source | 3,000,460,098 B | 14,001,155,021 B | 32,002,640,048 B |
-| Compiled catalog | 3,559,799,376 B | 16,611,473,584 B | 37,969,005,664 B |
+Let **M** count generated modules, **R** count rules per module and **B** denote average source bytes per rule, including each rule’s share of the function wrapper. The catalog contains exactly **M × R** rule bodies. For a fixed code format, **M × R × B** estimates source volume using a measured value of **B**.
 
-Module source excludes dispatchers, headers and the handwritten engine. The [Reasoning](../benchmarks14/source_audit.txt) and [Expert](../benchmarks32/source_audit.txt) audits count distinct source bodies. Two different bodies can still produce the same result.
+| Full build | Foundation | Reasoning | Expert | Frontier |
+|---|---:|---:|---:|---:|
+| Modules · M | 2,382 | 2,779 | 6,352 | 8,588 |
+| Rules per module · R | 2,048 | 8,192 | 8,192 | 8,192 |
+| Rule bodies | 4,878,336 | 22,765,568 | 52,035,584 | 70,352,896 |
+| Source bytes per rule · B | 615.06 | 615.01 | 615.01 | 995.02 |
+| Module source · GB | 3.00 | 14.00 | 32.00 | 70.00 |
+| Compiled libraries · GB | 3.56 | 16.61 | 37.97 | 72.89 |
+| Compiled bytes per source byte | 1.186 | 1.186 | 1.186 | 1.041 |
 
-With this rule format the catalogs use about 615 source bytes per body and 1.186 compiled bytes per source byte. These are empirical ratios for three macOS builds. Compiler flags, instruction set and linker layout can change them.
+Source excludes dispatchers, headers and the text engine. The [original generator](../tools/generate.cpp) emits 32-bit constants. The [Frontier generator](../tools/generate70.cpp) writes 64-bit constants with more hexadecimal digits. Frontier therefore uses **2.19×** the source of Expert for **1.35×** as many rule bodies. Extrapolating the earlier 615-byte ratio would overstate the number of rules.
 
-## 2 · Work per call
+Each rule contains up to seven tests followed by a fallback. The [source audit](../benchmarks70/source_audit.txt) counts distinct bodies. Some predicates can never succeed, as the [first Foundation module illustrates](../ARCHITECTURE.md#inside-a-module). Conditional bodies are executable instructions. They have no correspondence to learned neural network parameters.
 
-One catalog call processes **R** rules. The input controls how many comparisons each rule takes. The sharded loaders also scan shard offsets and may have to open a library. In the [shared run](../benchmarks/family_results_all.txt) we divided the elapsed time of each loop by its iteration count.
+## What improved
 
-| Mean elapsed time | Foundation | Reasoning | Expert |
-|:--|--:|--:|--:|
-| Module 0 · 500 calls | 18.46 µs | 100.23 µs | 78.87 µs |
-| Warm `hello` · 100 replies | 31.10 µs | 145.77 µs | 85.17 µs |
+| Test | Foundation | Reasoning | Expert | Frontier |
+|---|---:|---:|---:|---:|
+| [Protocol 1](../benchmarks/evaluation/README.md) | 13/32 | 22/32 | 32/32 | 32/32 |
+| Of which, fixed facts | 4/4 | 4/4 | 4/4 | 4/4 |
+| Of which, distance and time in either order | Unsupported | 4/8 | 8/8 | 8/8 |
+| Of which, changed subjects and invented relations | Unsupported | 0/6 | 6/6 | 6/6 |
+| [Additional release probes](../benchmarks70/RESULTS.md) | 1/5 | 1/5 | 4/5 | 5/5 |
+| [Targeted capital lookups](../benchmarks70/lookup.json) | 2/12 | 3/12 | 6/12 | 9/12 |
 
-The direct loop changes its input. The greeting loop repeats one input, selects a different module and includes text routing and formatting. Subtracting their means would give a poor estimate of the cost of text handling.
+**Foundation to Reasoning.** Foundation has no reasoning command. Reasoning earned four passes on distance-first questions, one for a stored conclusion and four for session memory. Changing the subject of the premise still produced an answer about Tom.
 
-The first timed direct call switches shards on both larger releases. On a [second run](../benchmarks/family_repeat_v3.txt) Reasoning completed 13,804.8 direct calls/s and Expert 13,186.4. The order reversed. Even with identical rule counts, the selected instructions, input, page cache and system load can affect these short loops.
+**Reasoning to Expert.** Expert recognized the unit after the first number and extracted a name and category from a supplied premise. Those changes account for all ten additional passes. The original public suite ran out of questions that Expert missed.
 
-## 3 · Working set
+**Expert to Frontier.** A new rule looks for the target time after “how far”. That fixed the only miss in Expert’s five release probes. Putting the target time before those words still defeats the rule. Frontier can [convert 30 minutes to half an hour](../README_70GB.md) and still report five miles for a trip that should cover 48 miles when the same conversion is required inside a rate problem.
 
-Foundation maps one library. [Reasoning](../src14/catalog_dynamic.cpp) keeps one of eight shard handles open. [Expert](../src32/catalog_dynamic.cpp) uses the same policy with sixteen. A switch closes the old handle and opens the new one.
+**Factual coverage.** Frontier’s extra fact table grew from Expert’s 24 rows to 55. Rows can overlap. A [separate check](../benchmarks70/README.md#capital-lookups) sampled earlier, added and absent entries after inspecting the tables. Frontier supplied three additional capitals and still returned the API disclaimer for Peru. This is evidence of expanded lookup coverage on selected prompts. It provides no population estimate of factual accuracy.
 
-| Full sweep | Foundation | Reasoning | Expert |
-|---|---:|---:|---:|
-| Modules per library | 2,382 | 347 or 348 | 397 |
-| Mean library size | 3.56 GB | 2.08 GB | 2.37 GB |
-| Peak resident memory | 3.29 GiB | 1.92 GiB | 2.19 GiB |
+### Does the catalog ever change an answer?
 
-Expert’s compiled footprint grew 129% over Reasoning. Its average library grew 14%, close to the 14% rise in peak RSS during the sequential sweep. Resident pages depend on the OS and access pattern. In the shorter throughput process, Expert peaked at just 7,536 KiB.
+Yes. The first three generations use the integer for the printed trace. In full Frontier, [the router](../src70/router.cpp) also consults it when handlers tie or no keyword matches. With the same text rules, compact Frontier gives a fallback for `recursion` while full Frontier selects the stored definition. Both return that definition for `--fact recursion`.
 
-In the [128-command test](../benchmarks/evaluation/LOCALITY.md), alternating between the first and last modules triggered 127 shard switches instead of one. Median time rose from 15.63 to 74.40 ms on Expert and from 15.16 to 78.91 ms on Reasoning. The same change took Foundation from 4.95 to 5.19 ms.
+This [paired example](../ARCHITECTURE.md#frontier-routing) isolates a real effect of enabling the catalog. It does not show that a larger catalog selects better answers. A different integer could select a less suitable handler. None of the tests measures general intelligence.
 
-## 4 · Compilation
+## Work per reply
 
-The [Foundation build](../benchmarks/3gb_compilation.txt) took 776 seconds with two workers and 32-object batches while Reasoning also compiled. The [Reasoning record](../benchmarks/family_perf_14gb_all.txt) combines a 120-second timeout with 3,179 seconds after resumption. The [Expert builder](../tools/build32.sh) defaults to two workers and batches of 32. Its [successful invocation](../benchmarks32/full_results.txt) took 7,470 seconds, or 2 h 4 min 30 s. A later 20-second pass reused the completed catalog.
+A direct call visits one module and processes **R** rules. A clear winner such as `hello` needs one catalog call for its trace. A tie or unmatched prompt in Frontier can require another call for routing. The [shared harness](../benchmarks/family_bench.cpp) measures the clear-winner path.
 
-Building more modules creates more translation units. Varying **R** changes the size of each compiler job. Concurrent load, resumed work and different link layouts prevent a controlled estimate of a build-time exponent from these records.
+| Recorded workload | Foundation | Reasoning | Expert | Frontier |
+|---|---:|---:|---:|---:|
+| Module 0 · mean of 500 calls | 17.66 µs | 75.18 µs | 75.03 µs | 140.86 µs |
+| Warm `hello` · mean of 100 replies | 30.08 µs | 95.59 µs | 78.39 µs | 164.30 µs |
+| Complete replies per second | 33,241.9 | 10,461.7 | 12,757 | 6,086.63 |
+| Launch, reply and exit · mean of 10 | 1.56 ms | 2.14 ms | 2.09 ms | 2.28 ms |
 
-## 5 · Capability
+The first two rows divide [elapsed loop durations](../benchmarks70/family_results_v4.txt) by iteration counts. The direct loop changes inputs and switches back to shard 00 once on the sharded builds. The greeting loop repeats a different module. Subtracting the means would give a poor estimate of text handling cost. Replies are complete strings, so these rates cannot be compared with language model tokens per second.
 
-The [32 public cases](../benchmarks/evaluation/README.md) isolate ten additional passes over Reasoning. Expert checks the unit after the first quantity, preserves the supplied subject and parses a single relation with unfamiliar nouns. All three generations already answered four stored facts correctly. The [15 release checks](../benchmarks/FAMILY32.md) include a lookup for Italy that only Expert answered correctly.
+Frontier delivered 48% of Expert’s warm throughput. The [repeat](../benchmarks70/family_repeat_v4.txt) gave 5,985.89 versus 12,507.9 replies/s, again about 48%. Two short loops leave mixed prompts, tail latency and cold caches uncharacterized.
 
-These changes live in the [text engine](../src32/expert.cpp). Its compact build can answer the same word problems with the catalog disabled. Increasing **M** alone changes the numeric trace and leaves the answer text alone. None of these measurements supports an intelligence score or a performance forecast for [Frontier](ROADMAP.md).
+## Working set
+
+![One, eight, sixteen and sixty-four libraries. Orange marks the library selected by hello.](assets/shards.svg)
+
+| Measure | Foundation | Reasoning | Expert | Frontier |
+|---|---:|---:|---:|---:|
+| Libraries | 1 | 8 | 16 | 64 |
+| Mean library size · GB | 3.56 | 2.08 | 2.37 | 1.14 |
+| Throughput peak RSS · KiB | 4,768 | 7,680 | 7,536 | 9,984 |
+| Full sweep peak RSS | [3.29 GiB](../benchmarks/full_test_results.txt) | [1.92 GiB](../benchmarks14/full_test_results.txt) | [2.19 GiB](../benchmarks32/full_test_results.txt) | [1.06 GiB](../benchmarks70/full_test_results.txt) |
+
+The short harness touches a small part of each catalog. A separate sequential self-test touches every module twice. The sharded loaders keep one handle open at a time. Frontier nearly doubled Expert’s compiled footprint while cutting the mean library size and sweep peak by about half. Resident memory also depends on the OS and which pages the process touches. Neither peak specifies minimum RAM.
+
+Changing access order has a cost. Grouping 64 calls to each endpoint causes one switch on Frontier. Interleaving them causes 127. Across [ten trials per order](../benchmarks/evaluation/LOCALITY.md), median session time rose from 28.07 to 106.35 ms. Foundation changed from 4.87 to 5.42 ms with one library.
+
+## Compilation and storage
+
+| Model | Observed compilation | Distribution | Installer free space |
+|---|---|---|---:|
+| [Foundation](../benchmarks/3gb_compilation.txt) | 776 s, concurrent load | 1.35 GB prebuilt | 6 GiB |
+| [Reasoning](../benchmarks/family_perf_14gb_all.txt) | 120 s timeout + 3,179 s resumed | 6.30 GB prebuilt | 24 GiB |
+| [Expert](../benchmarks32/full_results.txt) | 7,470 s successful invocation | 14.40 GB prebuilt | 56 GiB |
+| [Frontier](../benchmarks70/build_history.txt) | 6,128 s final resumed invocation | 640 KB generator | 300 GiB |
+| [Frontier compact](RELEASE70.md) | No local compilation | 479 KB prebuilt | 1 GiB |
+
+Frontier retained 242 objects after two stops and used four workers in its final invocation. The later 24-second check reused the completed build. Expert’s builder defaults to two workers. The records do not establish that Frontier compiles faster or support a compilation-time exponent.
+
+The [pre-cleanup inventory](../benchmarks70/storage_before_cleanup.txt) records 70.00 GB of generated files, 72.33 GB of objects and 72.32 GB of batches. Add 72.89 GB of [linked libraries](../benchmarks70/build_results.txt) and those four groups occupied **267.79 GiB** together. The [resource monitor](../benchmarks70/resource_monitor.log) samples the entire volume. It cannot isolate the model’s peak disk use.
+
+A controlled follow-up would keep the router, tables, seed, compiler and shard layout fixed, vary module count and rule count independently, then compare the same prompts with and without catalog routing. The four released builds establish how these particular systems behaved.

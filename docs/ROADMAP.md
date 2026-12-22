@@ -1,22 +1,20 @@
 # Model roadmap
 
-| Generation | Status | Available evidence |
+The four-generation series is complete. All four releases run locally on Apple silicon.
+
+| Release | Model | What changed |
 |---|---|---|
-| IfElse-3GB · Foundation | [Released](https://github.com/thebigman1244/IfElse/releases/tag/v1.0.0) | [Model card](../MODEL_CARD.md), single catalog |
-| IfElse-14GB · Reasoning | [Released](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) | [Model card](../MODEL_CARD_14GB.md), eight shards |
-| IfElse-32GB · Expert | [Released](https://github.com/thebigman1244/IfElse/releases/tag/v3.0.0) | [Model card](../MODEL_CARD_32GB.md), sixteen shards |
-| IfElse-70GB · Frontier | Planned | No build, downloads or measurements published |
+| [v1.0.0](https://github.com/thebigman1244/IfElse/releases/tag/v1.0.0) | [Foundation](../MODEL_CARD.md) | One library, a calculator and a fixed knowledge table |
+| [v2.0.0](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) | [Reasoning](../MODEL_CARD_14GB.md) | Eight shards, word problems, C++ examples and session state |
+| [v3.0.0](https://github.com/thebigman1244/IfElse/releases/tag/v3.0.0) | [Expert](../MODEL_CARD_32GB.md) | Sixteen shards, supplied premises and named memory keys |
+| [v4.0.0](https://github.com/thebigman1244/IfElse/releases/tag/v4.0.0) | [Frontier](../MODEL_CARD_70GB.md) | 64 shards, wider constants and catalog-assisted routing |
 
-Frontier’s 70 GB refers to a target for generated C++ source. Hardware requirements, features and release date remain open.
+## Maintenance priorities
 
-## Questions for Frontier
+**Preserve the measurements.** Keep the [32-case protocol](../benchmarks/evaluation/README.md) fixed. Report changed scoring rules or additional questions as separate series. Keep failed replies available alongside successful ones.
 
-**Which time is the question asking about?** Expert solved all eight [paired rate problems](../benchmarks/evaluation/README.md). Moving the target time to the beginning still changes the result. Keep the original pairs and test target placement, extra quantities and unit conversions separately.
+**Test composition.** Frontier can convert minutes to hours in isolation. A travel problem involving both units can still fail. Keep [the counterexample](../README_70GB.md) when changing the rate parser.
 
-**When should a rule decline to answer?** Expert handles invented nouns with regular plurals. [Irregular plurals and missing facts](../README_32GB.md) expose two different failure modes. Record explicit refusals and unrelated replies separately.
+**Check recovery.** Verify the [release inventories](RECOVERY.md), compare newly generated modules to published hashes and exercise the complete catalog before publishing replacement measurements. Record interrupted compilation separately from clean builds.
 
-**What does another shard cost?** Hold the compiler, engine and seed fixed. Vary module count independently from rules per module. Repeat the [grouped and alternating workload](../benchmarks/evaluation/LOCALITY.md), then measure random access separately. Report clean and resumed compilation times separately.
-
-## Release criteria
-
-Publish source, binaries, hashes, model card and reproduction instructions. Record the tested hardware, run the complete module sweep and repeat the protocols on the released models alongside the candidate. Keep historical reports available when changing the scoring rules.
+[Scaling analysis](SCALING.md) · [Changelog](../CHANGELOG.md)

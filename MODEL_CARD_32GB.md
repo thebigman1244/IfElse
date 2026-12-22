@@ -34,7 +34,7 @@ module=6351 value=42 result=4027025897891310203
 
 The [full self-test](benchmarks32/full_test_results.txt) called every module twice with input `42` and recorded checksum `16421345474301398368`. Its peak resident memory was about 2.19 GiB. The loader keeps one shard handle open at a time. The self-test peak describes that traversal and cannot establish a minimum RAM requirement.
 
-The [three-model run](benchmarks/family_results_all.txt) measured 11,741.2 warm replies/s over 100 repetitions of `hello`. Repeated greetings exercise one route through the engine. See [measurement notes](benchmarks32/README.md) for startup, throughput and build timing.
+The [four-model run](benchmarks70/family_results_v4.txt) measured 12,757 warm replies/s over 100 repetitions of `hello`. Repeated greetings exercise one route through the engine. See [measurement notes](benchmarks32/README.md) for startup, throughput and build timing.
 
 ## Behavioral evaluation
 

@@ -1,8 +1,17 @@
 # Changelog
 
-## Since v3.0.0
+## Since v4.0.0
 
-- Added the IfElse-70GB Frontier generator, 64-shard lazy catalog, keyword/catalog router, expanded fact and programming tables, target-aware rate reasoning, unit conversion, irregular-plural syllogisms and context clearing. The four-generation protocol and measurements live in `benchmarks70/`.
+- Pinned both Frontier archives in the installer, added module verification and kept interrupted builds available for recovery.
+- Corrected the [manifest](benchmarks70/source_manifest.txt) generator name and shard count without changing any module hashes. The [release guide](docs/RELEASE70.md) explains the two historical fields.
+- Repeated the four-model checks and added [capital lookups](benchmarks70/lookup.json) and [80 measured sessions](benchmarks/evaluation/locality-v4.json).
+
+## [v4.0.0 · IfElse-70GB](RELEASE_NOTES_v4.0.0.md) · 2026-12-22
+
+- Added the IfElse-70GB Frontier generator, 64-shard lazy catalog, keyword/catalog router, expanded fact and programming tables, target-aware rate reasoning, unit conversion, irregular-plural syllogisms and context clearing. The [release](benchmarks70/README.md) includes a compact launcher and deterministic source generator.
+
+## Between v3.0.0 and v4.0.0
+
 - Repeated the [32-case evaluation](benchmarks/evaluation/README.md), [command order test](benchmarks/evaluation/LOCALITY.md) and [release comparison](benchmarks/FAMILY32.md) on the three full launchers. The benchmark runner now accepts a separate output directory.
 - Updated the model cards, diagrams and [scaling analysis](docs/SCALING.md). Offline installation now checks only the additional space needed to extract the model.
 

@@ -11,6 +11,14 @@ import locality
 from evaluate import cases, invoke, read_answer
 
 
+FOLDER = Path(__file__).parent
+REPORTS = {
+    "": FOLDER / "results.json",
+    "-v3": FOLDER / "results-v3.json",
+    "-v4": FOLDER.parents[1] / "benchmarks70" / "evaluation_v4.json",
+}
+
+
 class ScoringTests(unittest.TestCase):
     def setUp(self):
         self.suite = list(cases())
@@ -52,13 +60,16 @@ class ScoringTests(unittest.TestCase):
             invoke(sys.executable, "-c", "import time; time.sleep(2)", timeout=0.01)
 
     def test_published_runs(self):
-        folder = Path(__file__).parent
-        original = json.loads((folder / "results.json").read_text())
-        current = json.loads((folder / "results-v3.json").read_text())
-        self.check_report(original, 2)
-        self.check_report(current, 3)
-        self.assertEqual(current["models"][:2], original["models"])
-        self.assertTrue(current["models"][2]["version"].startswith("IfElse-32GB "))
+        versions = ["IfElse-3GB", "IfElse-14GB", "IfElse-32GB", "IfElse-70GB"]
+        previous = []
+        for count, (suffix, path) in enumerate(REPORTS.items(), 2):
+            with self.subTest(suffix=suffix):
+                report = json.loads(path.read_text())
+                self.check_report(report, count)
+                models = report["models"]
+                self.assertEqual([m["version"].split()[0] for m in models], versions[:count])
+                self.assertEqual(models[:len(previous)], previous)
+                previous = models
 
     def check_report(self, report, model_count):
         self.assertEqual(report["protocol"], 1)
@@ -96,14 +107,14 @@ class LocalityTests(unittest.TestCase):
                     locality.measure(None, [("a", "expected")])
 
     def test_recorded_medians_and_binaries(self):
-        for suffix in ("", "-v3"):
+        for suffix in REPORTS:
             with self.subTest(suffix=suffix):
                 self.check_sessions(suffix)
 
     def check_sessions(self, suffix):
-        folder = Path(__file__).parent
-        data = json.loads((folder / f"locality{suffix}.json").read_text())
-        behavior = json.loads((folder / f"results{suffix}.json").read_text())
+        data = json.loads((FOLDER / f"locality{suffix}.json").read_text())
+        behavior = json.loads(REPORTS[suffix].read_text())
+        self.assertEqual(data["protocol"], 1)
         self.assertEqual(data["calls_per_session"], 2 * locality.PAIRS)
         self.assertEqual(data["rounds"], locality.ROUNDS)
         self.assertEqual([m["launcher_sha256"] for m in data["models"]],

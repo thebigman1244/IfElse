@@ -4,7 +4,7 @@
 
 ## Two runs of the same workload
 
-Use the [family run](../benchmarks/family_results_all.txt) for comparisons across generations. The [standalone run](full_results.txt) measured Expert separately. Each column below comes from one record.
+The [three-model family run](../benchmarks/family_results_all.txt) below predates Frontier. Use the [four-model comparison](../benchmarks/README.md) for current results. The [standalone run](full_results.txt) measured Expert separately. Each column below comes from one record.
 
 | Measurement | Family run | Standalone run |
 |:--|--:|--:|

@@ -4,7 +4,7 @@ title: "IfElse: Large Conditional Models"
 type: software
 authors:
   - name: "IfElse Contributors"
-version: "3.0.0"
+version: "4.0.0"
 date-released: 2026-12-22
 license: MIT
 repository-code: "https://github.com/thebigman1244/IfElse"
@@ -14,6 +14,7 @@ abstract: >-
   C++ conditional catalogs. Foundation uses a single library. Reasoning
   distributes its catalog across eight independently loadable shards.
   Expert uses sixteen shards and adds rules for quantities and supplied premises.
+  Frontier uses 64 shards and can select a text handler by catalog result.
 keywords:
   - large conditional model
   - C++

@@ -26,8 +26,13 @@ grep -q foundation <<< "$(/bin/bash "$root/install.sh" --list)"
 grep -q reasoning <<< "$(/bin/bash "$root/install.sh" --help)"
 reject Usage
 grep -q 'expert.*v3.0.0' <<< "$(/bin/bash "$root/install.sh" --list)"
-reject Usage frontier
-reject Usage 70gb
+grep -q 'frontier-compact.*v4.0.0' <<< "$(/bin/bash "$root/install.sh" --list)"
+reject Usage unknown
+mkdir ifelse-70gb
+for model in frontier 70gb IfElse-70GB frontier-compact 70gb-compact IfElse-70GB-compact; do
+    reject 'already exists' "$model" ../assets
+done
+rmdir ifelse-70gb
 reject Usage 14gb ./extra unexpected
 mkdir ifelse-3gb
 echo intact > ifelse-3gb/keep
@@ -53,6 +58,8 @@ printf '%s\n' '#!/bin/sh' 'echo header' 'echo disk 1 1 0' > ../bin/df
 chmod +x ../bin/df
 reject '24 GiB' 14gb
 reject '56 GiB' expert
+reject '1 GiB' frontier-compact ../assets
+reject '300 GiB' frontier ../assets
 reject '37 GiB' 32gb ../assets
 reject '17 GiB' 14gb ../assets
 reject '4 GiB' foundation ../assets
@@ -60,6 +67,13 @@ printf '%s\n' '#!/bin/sh' 'echo header' 'echo disk 99999999 1 40000000' > ../bin
 reject '56 GiB' expert
 reject 'part_aa' IfElse-32GB ../assets
 printf '%s\n' '#!/bin/sh' 'echo header' 'echo disk 99999999 1 99999998' > ../bin/df
+reject 'Missing Frontier' 70gb-compact ../assets
+compact=ifelse-70gb-v4.0.0-macos-arm64-compact.tar.gz
+echo broken > "../assets/$compact"
+(cd ../assets && shasum -a 256 "$compact" > ARCHIVE_SHA256SUMS)
+reject 'checksum list does not match' frontier-compact ../assets
+printf '%s  %s\n' ad7623c2e3a957270a87585ff0e3e320cce1f23debd0c5461a70e4f95c445857 "$compact" > ../assets/ARCHIVE_SHA256SUMS
+reject 'Archive checksum mismatch' IfElse-70GB-compact ../assets
 reject 'part_aa' 14gb ../assets
 reject 'part_aa' reasoning ../assets
 reject 'part_aa' IfElse-14GB ../assets

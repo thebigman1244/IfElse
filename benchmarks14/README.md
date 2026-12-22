@@ -27,6 +27,6 @@ These hit the first and last shards. Checking all eight requires broader coverag
 | Module 0 calls/s | 11,358.7 | 12,047.7 |
 | Benchmark peak RSS | 7,696 KiB | 7,712 KiB |
 
-The two runs used the same [throughput harness](../benchmarks/family_bench.cpp) at different times. The [family protocol](../benchmarks/FAMILY.md) explains the launch samples, shard switch and memory accounting. Use the [three-generation run](../benchmarks/family_results_all.txt) for current comparisons.
+The two runs used the same [throughput harness](../benchmarks/family_bench.cpp) at different times. The [family protocol](../benchmarks/FAMILY.md) explains the launch samples, shard switch and memory accounting. Use the [four-generation run](../benchmarks70/family_results_v4.txt) for current comparisons.
 
 The [project ledger](api_ledger.txt) records zero reservations. It only covers this project's optional accounting tool and cannot report account-wide spending.

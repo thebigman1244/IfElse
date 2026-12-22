@@ -1,0 +1,171 @@
+{
+  "protocol": 1,
+  "calls_per_session": 128,
+  "rounds": 10,
+  "os": "Darwin",
+  "os_release": "25.5.0",
+  "machine": "arm64",
+  "python": "3.14.4",
+  "models": [
+    {
+      "version": "IfElse-3GB 1.0.0 (local conditional parody)",
+      "launcher_sha256": "287755ad87f57e87ef31d4842618dbec6c57cc0319aacc5bd986e3d6e910685e",
+      "endpoints": [
+        "module=0 value=42 result=17780631814432537083",
+        "module=2381 value=42 result=9063905139166817947"
+      ],
+      "sessions": {
+        "grouped": {
+          "elapsed_ns": [
+            6079625,
+            4868666,
+            4852833,
+            4783917,
+            4677625,
+            5394708,
+            4809791,
+            5430042,
+            4910166,
+            4877458
+          ],
+          "median_ms": 4.8731
+        },
+        "alternating": {
+          "elapsed_ns": [
+            5277000,
+            5561250,
+            4667750,
+            5799750,
+            4758042,
+            5742041,
+            4803209,
+            6087333,
+            4678958,
+            5581750
+          ],
+          "median_ms": 5.4191
+        }
+      }
+    },
+    {
+      "version": "IfElse-14GB 2.0.0 (local conditional parody)",
+      "launcher_sha256": "068238ee4cd1402688258617ac21982e3684442ecaf24598f2cb986da34f91a2",
+      "endpoints": [
+        "module=0 value=42 result=9352074353943845371",
+        "module=2778 value=42 result=8095032558978075291"
+      ],
+      "sessions": {
+        "grouped": {
+          "elapsed_ns": [
+            16222625,
+            15713500,
+            14997375,
+            17435958,
+            15497500,
+            15026792,
+            16680917,
+            15442375,
+            15477208,
+            16446333
+          ],
+          "median_ms": 15.6055
+        },
+        "alternating": {
+          "elapsed_ns": [
+            81558916,
+            85031875,
+            78792125,
+            80410958,
+            77696250,
+            80589917,
+            78218333,
+            82257875,
+            79085333,
+            82666250
+          ],
+          "median_ms": 80.5004
+        }
+      }
+    },
+    {
+      "version": "IfElse-32GB 3.0.0 (local conditional parody)",
+      "launcher_sha256": "9285066f92252fd88a7a206440608123a815eac68ff2d551a51e546552859937",
+      "endpoints": [
+        "module=0 value=42 result=15277269984667974139",
+        "module=6351 value=42 result=4027025897891310203"
+      ],
+      "sessions": {
+        "grouped": {
+          "elapsed_ns": [
+            16276333,
+            15599666,
+            15703334,
+            14593292,
+            17504125,
+            16250792,
+            16066917,
+            15425875,
+            17500834,
+            15075333
+          ],
+          "median_ms": 15.8851
+        },
+        "alternating": {
+          "elapsed_ns": [
+            78110333,
+            78979667,
+            78392625,
+            78241375,
+            75668458,
+            79330459,
+            75075500,
+            79026833,
+            78211542,
+            79818625
+          ],
+          "median_ms": 78.317
+        }
+      }
+    },
+    {
+      "version": "IfElse-70GB 4.0.0 (local conditional parody)",
+      "launcher_sha256": "a8dde49f3950131d38e265526b790f1a8014fcb5008f3690e213294893fab08e",
+      "endpoints": [
+        "module=0 value=42 result=16070563979273024272",
+        "module=8587 value=42 result=14760324720400994514"
+      ],
+      "sessions": {
+        "grouped": {
+          "elapsed_ns": [
+            28550917,
+            26015250,
+            31086416,
+            24131000,
+            28210833,
+            26447292,
+            29333375,
+            27932166,
+            28605291,
+            27188625
+          ],
+          "median_ms": 28.0715
+        },
+        "alternating": {
+          "elapsed_ns": [
+            106082583,
+            111267792,
+            105487542,
+            101258667,
+            104605875,
+            102673292,
+            106977167,
+            107572375,
+            106609417,
+            107582834
+          ],
+          "median_ms": 106.346
+        }
+      }
+    }
+  ]
+}

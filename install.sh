@@ -6,21 +6,24 @@ export LC_ALL=C
 
 die() { printf 'IfElse: %s\n' "$*" >&2; exit 1; }
 frontier_install() {
-    local selector=$1 mode bin archive_name space offline_space base
-    local assets_dir=${2:-} work assets archive_path checksum_path expected digest stage name
-    local available modules first last actual
+    local selector=$1 mode bin archive_name space offline_space base pin cmd
+    # work and stage stay in scope for the exit trap after this function returns.
+    local assets archive_path checksum_path expected digest
+    local available actual
     case "$selector" in
         frontier-compact|70gb-compact|IfElse-70GB-compact)
             mode=compact
             bin=ifelse-70gb
             archive_name=ifelse-70gb-v4.0.0-macos-arm64-compact.tar.gz
-            space=2
+            pin=ad7623c2e3a957270a87585ff0e3e320cce1f23debd0c5461a70e4f95c445857
+            space=1
             offline_space=1
             ;;
         frontier|70gb|IfElse-70GB)
             mode=source
             bin=ifelse-70gb
             archive_name=ifelse-70gb-v4.0.0-source-generator.tar.gz
+            pin=2a4c782c3af0db73792d8b9dbf85506fe037a814d8e53de537cb9c14754dd337
             space=300
             offline_space=300
             ;;
@@ -32,7 +35,7 @@ frontier_install() {
         command -v "$cmd" >/dev/null || die "Missing command: $cmd"
     done
     if [[ $mode == source ]]; then
-        for cmd in make c++ cc ln; do
+        for cmd in make c++ cc ld ln; do
             command -v "$cmd" >/dev/null || die "Missing command for Frontier source build: $cmd"
         done
     fi
@@ -45,7 +48,7 @@ frontier_install() {
     [[ $available =~ ^[0-9]+$ && $available -ge $((space * 1048576)) ]] ||
         die "Allow $space GiB free in the destination."
     work=$(mktemp -d "./.ifelse-install.XXXXXXXX")
-    trap "rm -rf -- \"$work\"" EXIT
+    trap 'rm -rf -- "$work"' EXIT
     trap 'exit 130' HUP INT TERM
     assets=$work
     if [[ $# -ge 2 ]]; then
@@ -66,40 +69,49 @@ frontier_install() {
     [[ -f $archive_path && -f $checksum_path ]] || die "Missing Frontier release assets."
     expected=$(awk -v name="$archive_name" '$2 == name {print $1}' "$checksum_path")
     [[ -n $expected ]] || die "Archive checksum is missing from ARCHIVE_SHA256SUMS."
-    digest=$(shasum -a 256 "$archive_path")
+    [[ $expected == "$pin" ]] || die "Frontier checksum list does not match v4.0.0."
+    digest=$(shasum -a 256 < "$archive_path")
     [[ ${digest%% *} == "$expected" ]] || die "Archive checksum mismatch."
     cat "$archive_path" | tar -xzf - -C "$work"
     stage=$work/${archive_name%.tar.gz}
     [[ -d $stage ]] || die "Frontier archive has an unexpected layout."
+    unset IFELSE_CATALOG_PATH
+    (cd "$stage" && shasum -a 256 -c SHA256SUMS >/dev/null)
     if [[ $mode == compact ]]; then
         (
             cd "$stage"
-            shasum -a 256 -c SHA256SUMS
-            ./ifelse-70gb --version | grep -q 'IfElse-70GB 4.0.0'
+            grep -qx catalog_mode=compact-stub <<< "$(./ifelse-70gb --stats)"
+            [[ $(./ifelse-70gb --version) == "IfElse-70GB 4.0.0"* ]]
             test "$(./ifelse-70gb --calc '(8+4)*2')" = 24
         )
     else
+        # Keep completed work when interrupted. Only the final move publishes it.
+        printf 'Full Frontier build in %s. This can take hours.\n' "$stage" >&2
+        trap 'echo "Build retained in $stage. See docs/BUILD70.md for recovery." >&2' EXIT
         (
             cd "$stage"
-            shasum -a 256 -c SHA256SUMS
+            unset IFELSE70_TARGET_BYTES IFELSE70_RULES IFELSE70_BRANCHES IFELSE70_OPERATIONS
+            unset IFELSE70_SEED IFELSE70_SHARDS
             make -f Makefile70 build70/generate
             tools/generate70.sh
+            printf 'Verifying 8,588 generated source files…\n' >&2
+            awk '$2 ~ /^generated70\/cpp\/module_[0-9]+\.cpp$/ {print; n++} END {exit n!=8588}' \
+                benchmarks70/source_manifest.txt | shasum -a 256 -c - >/dev/null
             IFELSE_BUILD_JOBS=${IFELSE_BUILD_JOBS:-2} \
             IFELSE_CATALOG_BATCH_SIZE=${IFELSE_CATALOG_BATCH_SIZE:-32} \
                 make -f Makefile70 full
-            ln build70/ifelse-70gb ifelse-70gb
+            ln -s build70/ifelse-70gb ifelse-70gb
             ln -s build70/shards shards
-            modules=$(awk -F= '/^catalog_modules=/{print $2; exit}' build70/build_results.txt)
-            first=$(awk -F= '/^first=/{print $2; exit}' build70/known_answers.txt)
-            last=$(awk -F= '/^last=/{print $2; exit}' build70/known_answers.txt)
+            grep -qx catalog_modules=8588 <<< "$(./ifelse-70gb --stats)"
             actual=$(./ifelse-70gb --catalog 0 42)
-            [[ $actual == "module=0 value=42 result=$first" ]] || die "Frontier module 0 failed."
-            actual=$(./ifelse-70gb --catalog "$((modules - 1))" 42)
-            [[ $actual == "module=$((modules - 1)) value=42 result=$last" ]] || die "Frontier last module failed."
+            [[ $actual == 'module=0 value=42 result=16070563979273024272' ]] || die "Frontier module 0 failed."
+            actual=$(./ifelse-70gb --catalog 8587 42)
+            [[ $actual == 'module=8587 value=42 result=14760324720400994514' ]] || die "Frontier last module failed."
         )
     fi
     [[ ! -e $bin && ! -L $bin ]] || die "$bin appeared during installation."
     mv "$stage" "./$bin"
+    trap 'rm -rf -- "$work"' EXIT
     if [[ $mode == compact ]]; then
         printf 'Installed compact Frontier. Run ./%s/ifelse-70gb\n' "$bin"
         printf 'The complete catalog requires the frontier source selector.\n'
@@ -112,8 +124,8 @@ usage='Usage: bash ifelse-install.sh MODEL [directory-with-downloaded-assets]
   foundation  (3gb)    v1.0.0    1.35 GB download     6 GiB online  /   4 GiB offline
   reasoning   (14gb)   v2.0.0    6.30 GB download    24 GiB online  /  17 GiB offline
   expert      (32gb)   v3.0.0   14.40 GB download    56 GiB online  /  37 GiB offline
-  frontier    (70gb)   v4.0.0    local source build  300 GiB online  / 300 GiB offline
-  frontier-compact     v4.0.0    compact archive      2 GiB online  /  1 GiB offline
+  frontier-compact     v4.0.0     479 KB download     1 GiB online  /   1 GiB offline
+  frontier    (70gb)   v4.0.0    local source build 300 GiB online  / 300 GiB offline
 Space is additional free disk in the destination.'
 if [[ $# == 1 && ( $1 == --help || $1 == --list ) ]]; then
     printf '%s\n' "$usage"

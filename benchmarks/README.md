@@ -1,76 +1,76 @@
 # Benchmark leaderboard
 
-[Behavioral protocol](evaluation/README.md) · [Raw answers](evaluation/results-v3.json) · [Session timings](evaluation/locality-v3.json) · [Shared run](family_results_all.txt)
+[Protocol 1](evaluation/README.md) · [Raw answers](../benchmarks70/evaluation_v4.json) · [Release probes and timings](../benchmarks70/family_results_v4.txt) · [Reproduction](../benchmarks70/README.md)
 
 ## What each engine can do
 
-We sent the same [32 cases](evaluation/README.md) to each full launcher. The rows separate retrieval, calculation, session state and the ability to apply a rule after a change in wording.
+All four full launchers received the same 32 public cases. Expert and Frontier tied. Moving the target time to the beginning of a rate question separated them in a second test.
 
-| Task | Foundation | Reasoning | Expert |
-|:--|--:|--:|--:|
-| Fixed fact lookup | 4/4 | 4/4 | 4/4 |
-| Arithmetic | 6/6 | 6/6 | 6/6 |
-| Invalid expression diagnostics | 3/3 | 3/3 | 3/3 |
-| Session memory | 0/4 | 4/4 | 4/4 |
-| Rate problems, distance first | Unsupported | 4/4 | 4/4 |
-| Same problems, time first | Unsupported | 0/4 | 4/4 |
-| Stored conclusion | Unsupported | 1/1 | 1/1 |
-| Changed subject | Unsupported | 0/3 | 3/3 |
-| Invented relations | Unsupported | 0/3 | 3/3 |
+| Protocol 1 | Foundation | Reasoning | Expert | Frontier |
+|:--|--:|--:|--:|--:|
+| **Passed** | **13/32** | **22/32** | **32/32** | **32/32** |
+| Failed | 4 | 10 | 0 | 0 |
+| Unsupported | 15 | 0 | 0 | 0 |
+| Stored facts | 4/4 | 4/4 | 4/4 | 4/4 |
+| Arithmetic and diagnostics | 9/9 | 9/9 | 9/9 | 9/9 |
+| Session memory | 0/4 | 4/4 | 4/4 | 4/4 |
+| Distance first | Unsupported | 4/4 | 4/4 | 4/4 |
+| Time first | Unsupported | 0/4 | 4/4 | 4/4 |
+| Stock conclusion | Unsupported | 1/1 | 1/1 | 1/1 |
+| Changed subject | Unsupported | 0/3 | 3/3 | 3/3 |
+| Invented relations | Unsupported | 0/3 | 3/3 | 3/3 |
 
-Foundation lacks `--reason`. Reasoning repeats a conclusion about Tom when given three other names. Expert extracts the subject from the premise and handles all three. The cases were public before Expert shipped. Passing them measures coverage of these particular requests.
+Foundation lacks `--reason`. Reasoning repeats a conclusion about Tom when given three other names. Expert and Frontier extract the supplied subject. The [case list](evaluation/README.md) shows what the evaluator accepts.
 
-## Release checks
+## Two additional tests
 
-The [15-case suite](FAMILY32.md) adds checks for Italy’s capital, number words, debugging advice and recall of a second key. Its scoring rules differ from the 32-case evaluation. Several prompts overlap.
+| Test | Foundation | Reasoning | Expert | Frontier |
+|---|---:|---:|---:|---:|
+| [Five release probes](../benchmarks70/RESULTS.md) | 1/5 | 1/5 | 4/5 | 5/5 |
+| [Twelve capital lookups](../benchmarks70/lookup.json) | 2/12 | 3/12 | 6/12 | 9/12 |
 
-| Release | Passed | Reasoning | Code | Recall | Failed | Flagged unsupported |
-|:--|--:|--:|--:|--:|--:|--:|
-| [Expert](family_accuracy_32gb_all.txt) | **15/15** | 5/5 | 2/2 | 1/1 | 0 | 0 |
-| [Reasoning](family_accuracy_14gb_all.txt) | **8/15** | 1/5 | 1/2 | 0/1 | 4 | 3 |
-| [Foundation](family_accuracy_3gb_all.txt) | **6/15** | 0/5 | 0/2 | 0/1 | 9 | 0 |
+The release probes check Berlin, a loop diagnostic, a premise about robins, model identity and a rate question. Only the last response improved from Expert to Frontier. The [full transcript](../benchmarks70/v4-run-verified/IfElse-70GB.probes.txt) includes the reasoning trace.
 
-The runner looks for substrings. Foundation treats unknown flags as chat, so several missing commands count as failures. Reasoning can recall a name but misses the second key. A stored factorial signature earns credit without running the code.
+The capital test deliberately samples old, added and absent keys. Frontier returned the correct capitals for Morocco, Kenya and Ireland. For Peru, Austria and Chile, all four returned an API disclaimer because `capital` contains `api`. The [scoring rules](../benchmarks70/README.md#capital-lookups) accept Foundation’s extra sentence after naming Paris. These suites overlap. Adding the scores together would count some facts twice.
 
 ## Execution
 
-![Foundation has the highest warm throughput. Reasoning has the lowest peak resident memory in the full sweep. Expert falls between them on both measurements.](../docs/assets/runtime.svg)
+![Foundation completed the most warm greetings per second. Frontier completed the fewest and had the smallest resident peak in the full sweep.](../docs/assets/runtime.svg)
 
-| Workload | [Foundation](family_perf_3gb_all.txt) | [Reasoning](family_perf_14gb_all.txt) | [Expert](family_perf_32gb_all.txt) |
-|:--|--:|--:|--:|
-| Launch and exit · 20 runs, mean | 1,338.09 µs | 2,254.05 µs | 2,043.30 µs |
-| Launch, call module 0 and exit · 3 runs, mean | 1,725.06 µs | 3,786.75 µs | 7,797.28 µs |
-| Warm `hello` · 100 responses | 32,153/s | 6,859.97/s | 11,741.2/s |
-| Direct module 0 · 500 calls | 54,185.4/s | 9,976.62/s | 12,679.7/s |
-| Peak RSS · timed loops and setup | 4,752 KiB | 7,696 KiB | 7,536 KiB |
-| Peak RSS · all-module self-test | ≈3.29 GiB | ≈1.92 GiB | ≈2.19 GiB |
-| Modules checked twice at input 42 | 2,382 | 2,779 | 6,352 |
+| Workload | [Foundation](../benchmarks70/v4-run-verified/IfElse-3GB.performance.txt) | [Reasoning](../benchmarks70/v4-run-verified/IfElse-14GB.performance.txt) | [Expert](../benchmarks70/v4-run-verified/IfElse-32GB.performance.txt) | [Frontier](../benchmarks70/v4-run-verified/IfElse-70GB.performance.txt) |
+|:--|--:|--:|--:|--:|
+| Launch and exit · mean of 20 | 1.22 ms | 1.37 ms | 1.42 ms | 1.40 ms |
+| Launch and call module 0 · mean of 3 | 1.57 ms | 2.19 ms | 2.18 ms | 2.41 ms |
+| Launch and reply to `hello` · mean of 10 | 1.56 ms | 2.14 ms | 2.09 ms | 2.28 ms |
+| Warm `hello` · 100 replies | 33,241.9/s | 10,461.7/s | 12,757/s | 6,086.63/s |
+| Direct module 0 · 500 calls | 56,630.5/s | 13,301.2/s | 13,328.4/s | 7,099.16/s |
+| Peak RSS · timed loops and setup | 4,768 KiB | 7,680 KiB | 7,536 KiB | 9,984 KiB |
+| Peak RSS · separate full sweep | 3.29 GiB | 1.92 GiB | 2.19 GiB | 1.06 GiB |
 
-In this run Expert completed 71% more warm greetings per second than Reasoning. The three first-call samples for Expert ranged from 2.53 to 18.29 ms. On a [repeat run](family_repeat_v3.txt) the greeting advantage narrowed to 19% and the direct-call ranking reversed. These short runs cannot establish a stable speed advantage. Each self-test visits every module in order in a separate process. Its peak resident set size (RSS) depends on the access pattern.
+Each warm operation returns a complete reply in one process. No token generation occurs. The [repeat run](../benchmarks70/family_repeat_v4.txt) gave Frontier 5,985.89 replies/s and Expert 12,507.9. Startup times varied more. Full sweeps come from [separate tests](../docs/SCALING.md#working-set) and touch every module.
 
 ## Access order
 
-| Median session, 128 calls | Foundation | Reasoning | Expert |
-|:--|--:|--:|--:|
-| First module, then last | 4.95 ms | 15.16 ms | 15.63 ms |
-| Alternating endpoints | 5.19 ms | 78.91 ms | 74.40 ms |
+| Median session, 128 calls | Foundation | Reasoning | Expert | Frontier |
+|:--|--:|--:|--:|--:|
+| First module, then last | 4.87 ms | 15.61 ms | 15.89 ms | 28.07 ms |
+| Alternating endpoints | 5.42 ms | 80.50 ms | 78.32 ms | 106.35 ms |
 
-The [session benchmark](evaluation/LOCALITY.md) includes process startup, input and output. Each cell reports ten trials. The throughput loops above time the engine directly.
+The [session benchmark](evaluation/LOCALITY.md) includes process startup, input and output. Each cell reports ten trials. Grouping the same work saves 126 library switches on each sharded build.
 
 ## Compilation
 
-| Artifact or observation | Foundation | Reasoning | Expert |
-|:--|--:|--:|--:|
-| Generated modules, bytes | 3,000,460,098 | 14,001,155,021 | 32,002,640,048 |
-| Compiled libraries, bytes | 3,559,799,376 | 16,611,473,584 | 37,969,005,664 |
-| Launcher, bytes | 328,328 | 365,528 | 404,776 |
-| Observed build time | [776 s](3gb_compilation.txt) | [120 s + 3,179 s](family_perf_14gb_all.txt) | [7,470 s](family_perf_32gb_all.txt) |
+| Artifact or observation | Foundation | Reasoning | Expert | Frontier |
+|:--|--:|--:|--:|--:|
+| Generated modules · bytes | 3,000,460,098 | 14,001,155,021 | 32,002,640,048 | 70,002,325,252 |
+| Compiled libraries · bytes | 3,559,799,376 | 16,611,473,584 | 37,969,005,664 | 72,889,399,840 |
+| Launcher · bytes | 328,328 | 365,528 | 404,776 | 441,960 |
+| Recorded time | [776 s](3gb_compilation.txt) | [120 + 3,179 s](family_perf_14gb_all.txt) | [7,470 s](family_perf_32gb_all.txt) | [6,128 s resumed](../benchmarks70/build_history.txt) |
 
-Foundation compiled under concurrent load. Reasoning hit a timeout and resumed. Expert’s record covers one successful invocation. See [scaling laws](../docs/SCALING.md) for build settings and limits on comparisons.
+Foundation ran under concurrent load. Reasoning resumed after a timeout. Expert’s record covers one successful invocation. Frontier resumed with 242 objects retained. See [scaling laws](../docs/SCALING.md) for the timing limits.
 
 ## Earlier runs
 
-- [Original ten-command comparison](FAMILY.md) · [Output](family_results.txt). Foundation passed 6/10 and Reasoning passed 10/10. The later suite changed the questions and recall criteria.
-- [Original Foundation run](full_results.txt) · [Tests](full_test_results.txt) · [Harness](full_bench.cpp). This loop visits 500 different modules.
-- [Reasoning](../benchmarks14/README.md) and [Expert](../benchmarks32/README.md) have separate release runs. Each uses the shared harness at a different time.
-- [Compact run](results.txt) · [Harness](bench.cpp). This exercises the calculator, conversation and a generated smoke fixture without the full catalog.
+- [Ten-command series](FAMILY.md) · [15-case series](FAMILY32.md). These older checks use different prompts and scoring.
+- [Foundation](full_results.txt) · [Reasoning](../benchmarks14/README.md) · [Expert](../benchmarks32/README.md) · [Frontier](../benchmarks70/full_results.txt). The standalone Foundation loop visits 500 different modules.
+- [Compact run](results.txt) · [Harness](bench.cpp). This measures a smoke fixture without the full catalog.

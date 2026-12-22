@@ -1,5 +1,7 @@
 # Three-generation benchmark protocol
 
+This historical comparison covers Foundation through Expert. See the [four-model protocol](../benchmarks70/README.md) for Frontier.
+
 [Leaderboard](README.md) · [Runner](../tools/benchmark_family_all.sh) · [Release measurements](family_results_all.txt) · [Repeat run](family_repeat_v3.txt)
 
 ## Reproduce the comparison

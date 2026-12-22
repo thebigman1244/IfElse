@@ -30,15 +30,15 @@ $ ./ifelse-3gb --catalog 2381 42
 module=2381 value=42 result=9063905139166817947
 ```
 
-The [full test](benchmarks/full_test_results.txt) recorded checksum `4395663707413328957` across all 2,382 modules. The [three-model run](benchmarks/family_results_all.txt) measured 32,153 warm replies/s for repeated `hello` and approximately 3.29 GiB peak resident memory during the separate all-module test.
+The [full test](benchmarks/full_test_results.txt) recorded checksum `4395663707413328957` across all 2,382 modules. The [four-model run](benchmarks70/family_results_v4.txt) measured 33,241.9 warm replies/s for repeated `hello` and approximately 3.29 GiB peak resident memory during the separate all-module test.
 
-Foundation passed **6 of 15** [current release checks](benchmarks/FAMILY32.md) and **6 of 10** original [family checks](benchmarks/FAMILY.md). The four original misses exercise snippet retrieval, two reasoning prompts and name recall, all outside the Foundation command set. The score measures coverage of those specific requests.
+Foundation passed **6 of 15** [v3 release checks](benchmarks/FAMILY32.md) and **6 of 10** original [family checks](benchmarks/FAMILY.md). The four original misses exercise snippet retrieval, two reasoning prompts and name recall, all outside the Foundation command set. The score measures coverage of those specific requests.
 
 ## Behavioral evaluation
 
 In the [32-case run](benchmarks/evaluation/README.md), Foundation matched four stored answers, evaluated six arithmetic expressions and returned all three expected parser errors. It passed none of the four memory sessions. The evaluator marks 15 cases unsupported because the launcher lacks `--reason`.
 
-For 128 interactive catalog commands, [median session time](benchmarks/evaluation/LOCALITY.md) was 4.95 ms with requests grouped by endpoint and 5.19 ms when alternating between modules 0 and 2,381.
+For 128 interactive catalog commands, [median session time](benchmarks/evaluation/LOCALITY.md) was 4.87 ms with requests grouped by endpoint and 5.42 ms when alternating between modules 0 and 2,381.
 
 ## Limits and appropriate use
 

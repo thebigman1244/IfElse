@@ -5,7 +5,8 @@ if [ "$#" -gt 1 ]; then
     echo "usage: tools/benchmark_family70.sh [new-results-directory]" >&2
     exit 2
 fi
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+unset IFELSE_CATALOG_PATH
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
 if [ "$#" -eq 1 ]; then
     mkdir -- "$1"

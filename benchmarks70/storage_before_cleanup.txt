@@ -1,0 +1,5 @@
+before_project_kib=348857888
+before_free_kib=109207664
+before_generated_bytes=70003068863
+before_object_bytes=72325898392
+before_batch_bytes=72323169876
