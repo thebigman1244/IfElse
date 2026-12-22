@@ -22,12 +22,16 @@ reject() {
     fi
 }
 
+grep -q foundation <<< "$(/bin/bash "$root/install.sh" --list)"
+grep -q reasoning <<< "$(/bin/bash "$root/install.sh" --help)"
 reject Usage
 reject Usage 70gb
 reject Usage 14gb ./extra unexpected
 mkdir ifelse-3gb
 echo intact > ifelse-3gb/keep
 reject 'already exists' 3gb
+reject 'already exists' foundation
+reject 'already exists' IfElse-3GB
 grep -q intact ifelse-3gb/keep
 mv ifelse-3gb saved
 ln -s missing ifelse-3gb
@@ -48,6 +52,8 @@ chmod +x ../bin/df
 reject '24 GiB' 14gb ../assets
 printf '%s\n' '#!/bin/sh' 'echo header' 'echo disk 99999999 1 99999998' > ../bin/df
 reject 'part_aa' 14gb ../assets
+reject 'part_aa' reasoning ../assets
+reject 'part_aa' IfElse-14GB ../assets
 touch ../assets/ifelse-14gb-v2.0.0-macos-arm64.tar.gz.part_aa
 reject 'part_ab' 14gb ../assets
 echo broken > ../assets/ifelse-3gb-v1.0.0-macos-arm64.tar.gz

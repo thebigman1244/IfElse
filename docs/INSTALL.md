@@ -1,6 +1,6 @@
 # Install IfElse
 
-[Foundation release](https://github.com/thebigman1244/IfElse-3GB/releases/tag/v1.0.0) · [Reasoning release](https://github.com/thebigman1244/IfElse-3GB/releases/tag/v2.0.0) · [Installer source](../install.sh)
+[Foundation release](https://github.com/thebigman1244/IfElse/releases/tag/v1.0.0) · [Reasoning release](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) · [Installer source](../install.sh)
 
 Both prebuilt models run on **Apple silicon Macs**. The installer uses the system shell, curl, tar and shasum. Run it in a writable folder you control. It needs no administrator access and changes no shell settings.
 
@@ -16,7 +16,7 @@ The free-space checks include temporary downloads and headroom. Source parts are
 In a new directory, download the script once. You can inspect it before running it.
 
 ```sh
-curl -fL https://raw.githubusercontent.com/thebigman1244/IfElse-3GB/main/install.sh -o ifelse-install.sh
+curl -fL https://raw.githubusercontent.com/thebigman1244/IfElse/main/install.sh -o ifelse-install.sh
 ```
 
 **Foundation** installs into `ifelse-3gb/`.
@@ -43,10 +43,10 @@ The installer checks the ordered archive stream against a pinned SHA-256 before 
 
 ## Manual downloads and offline installation
 
-Download the [installer](https://raw.githubusercontent.com/thebigman1244/IfElse-3GB/main/install.sh) as `ifelse-install.sh` and put the following release files in a separate folder named `assets`. Use a different folder for each model because both releases use the name `SHA256SUMS`.
+Download the [installer](https://raw.githubusercontent.com/thebigman1244/IfElse/main/install.sh) as `ifelse-install.sh` and put the following release files in a separate folder named `assets`. Use a different folder for each model because both releases use the name `SHA256SUMS`.
 
-- **Foundation** needs the [macOS archive](https://github.com/thebigman1244/IfElse-3GB/releases/download/v1.0.0/ifelse-3gb-v1.0.0-macos-arm64.tar.gz) and [SHA256SUMS](https://github.com/thebigman1244/IfElse-3GB/releases/download/v1.0.0/SHA256SUMS).
-- **Reasoning** needs the 12 [macOS parts](https://github.com/thebigman1244/IfElse-3GB/releases/tag/v2.0.0) ending in `.part_aa` through `.part_al` and [SHA256SUMS](https://github.com/thebigman1244/IfElse-3GB/releases/download/v2.0.0/SHA256SUMS). Skip files with `-source` in the name.
+- **Foundation** needs the [macOS archive](https://github.com/thebigman1244/IfElse/releases/download/v1.0.0/ifelse-3gb-v1.0.0-macos-arm64.tar.gz) and [SHA256SUMS](https://github.com/thebigman1244/IfElse/releases/download/v1.0.0/SHA256SUMS).
+- **Reasoning** needs the 12 [macOS parts](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) ending in `.part_aa` through `.part_al` and [SHA256SUMS](https://github.com/thebigman1244/IfElse/releases/download/v2.0.0/SHA256SUMS). Skip files with `-source` in the name.
 
 Check the files, then pass the directory to the script. Replace `14gb` with `3gb` for Foundation. This mode makes no downloads. A failed part check identifies which file to fetch again.
 
@@ -62,8 +62,8 @@ For a script-free install, follow the manual commands in the [v1 notes](../RELEA
 With Git, make and a C++17 toolchain (Xcode Command Line Tools on macOS), try both text engines without either catalog. This sparse checkout omits the multi-gigabyte module tree.
 
 ```sh
-git clone --filter=blob:none --depth 1 --sparse https://github.com/thebigman1244/IfElse-3GB.git
-cd IfElse-3GB
+git clone --filter=blob:none --depth 1 --sparse https://github.com/thebigman1244/IfElse.git
+cd IfElse
 git sparse-checkout set include include14 src src14 tools tests tests14
 make compact
 make -f Makefile14 compact
@@ -75,7 +75,7 @@ Expect `24` and a hardcoded explanation that Tom is a mammal. Compact builds use
 
 ## Reasoning source archive
 
-GitHub's automatic source snapshots omit the generated 14GB catalog. For the complete v2 source, use the ten custom [source parts](https://github.com/thebigman1244/IfElse-3GB/releases/tag/v2.0.0) ending in `.part_aa` through `.part_aj`, plus `SOURCE_SHA256SUMS` and `ARCHIVE_SHA256SUMS`. Work in a new directory. The archive contains loose top-level files, so extract into its own folder.
+GitHub's automatic source snapshots omit the generated 14GB catalog. For the complete v2 source, use the ten custom [source parts](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) ending in `.part_aa` through `.part_aj`, plus `SOURCE_SHA256SUMS` and `ARCHIVE_SHA256SUMS`. Work in a new directory. The archive contains loose top-level files, so extract into its own folder.
 
 ```sh
 (

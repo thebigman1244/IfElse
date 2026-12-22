@@ -1,6 +1,6 @@
 # IfElse-3GB · Foundation
 
-**Model card** · [v1.0.0](https://github.com/thebigman1244/IfElse-3GB/releases/tag/v1.0.0) · [MIT](LICENSE) · [Installation](docs/INSTALL.md)
+**Model card** · [v1.0.0](https://github.com/thebigman1244/IfElse/releases/tag/v1.0.0) · [MIT](LICENSE) · [Installation](docs/INSTALL.md)
 
 Foundation is the reference implementation of a Large Conditional Model. One shared library exposes the entire catalog through a single dispatcher. Use it to trace a prompt into compiled code, reproduce a module result or compare a monolithic build with [Reasoning](MODEL_CARD_14GB.md).
 

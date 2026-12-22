@@ -12,9 +12,9 @@ The greeting comes from a [lookup table](src14/engine.cpp). To produce the numbe
 
 ## Releases
 
-[**IfElse-3GB**](MODEL_CARD.md) (Foundation) has a calculator, a fixed knowledge base and a single shared library. [Download v1.0.0](https://github.com/thebigman1244/IfElse-3GB/releases/tag/v1.0.0) (1.35 GB).
+[**IfElse-3GB**](MODEL_CARD.md) (Foundation) has a calculator, a fixed knowledge base and a single shared library. [Download v1.0.0](https://github.com/thebigman1244/IfElse/releases/tag/v1.0.0) (1.35 GB).
 
-[**IfElse-14GB**](MODEL_CARD_14GB.md) (Reasoning) adds a few rules for solving word problems, six C++ snippets and memory for the current session. The catalog spans eight libraries. [Download v2.0.0](https://github.com/thebigman1244/IfElse-3GB/releases/tag/v2.0.0) (6.30 GB across 12 parts).
+[**IfElse-14GB**](MODEL_CARD_14GB.md) (Reasoning) adds a few rules for solving word problems, six C++ snippets and memory for the current session. The catalog spans eight libraries. [Download v2.0.0](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) (6.30 GB across 12 parts).
 
 IfElse-32GB and IfElse-70GB are [planned](docs/ROADMAP.md). Neither has a release or benchmark results.
 
@@ -24,7 +24,7 @@ The [installer](install.sh) downloads the selected release, verifies its SHA-256
 
 ```sh
 curl -fL -o ifelse-install.sh \
-  https://raw.githubusercontent.com/thebigman1244/IfElse-3GB/main/install.sh
+  https://raw.githubusercontent.com/thebigman1244/IfElse/main/install.sh
 bash ifelse-install.sh 3gb
 ./ifelse-3gb/ifelse-3gb
 ```

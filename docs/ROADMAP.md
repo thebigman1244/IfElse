@@ -1,6 +1,6 @@
 # IfElse roadmap
 
-[Releases](https://github.com/thebigman1244/IfElse-3GB/releases) · [Changelog](../CHANGELOG.md) · [Evaluation protocol](../benchmarks/FAMILY.md)
+[Releases](https://github.com/thebigman1244/IfElse/releases) · [Changelog](../CHANGELOG.md) · [Evaluation protocol](../benchmarks/FAMILY.md)
 
 | Generation | Status | Evidence |
 |---|---|---|

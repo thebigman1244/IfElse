@@ -1,6 +1,6 @@
 # IfElse-14GB · Reasoning
 
-**Model card** · [v2.0.0](https://github.com/thebigman1244/IfElse-3GB/releases/tag/v2.0.0) · [MIT](LICENSE) · [Installation](docs/INSTALL.md) · [Worked examples](README_14GB.md)
+**Model card** · [v2.0.0](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) · [MIT](LICENSE) · [Installation](docs/INSTALL.md) · [Worked examples](README_14GB.md)
 
 Reasoning adds a handful of explicit problem-solving rules, C++ snippet retrieval and session memory. Its second architectural change is independent of those capabilities. The loader divides the compiled catalog across eight libraries so it can switch between them during execution.
 

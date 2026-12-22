@@ -9,8 +9,8 @@ The reference machine ran macOS on Apple silicon with Apple Clang 17 and 16 GB R
 Start from a complete checkout. If you followed the compact build guide, run `git sparse-checkout disable` first. The catalog is already in Git. There is no need to run the generator.
 
 ```sh
-git clone --depth 1 https://github.com/thebigman1244/IfElse-3GB.git
-cd IfElse-3GB
+git clone --depth 1 https://github.com/thebigman1244/IfElse.git
+cd IfElse
 make verify
 make full
 ./build/ifelse-full --catalog 2381 42

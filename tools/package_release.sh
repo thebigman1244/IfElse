@@ -47,7 +47,7 @@ Platform support:
   Linux, Windows: untested
 
 Source:
-  https://github.com/thebigman1244/IfElse-3GB
+  https://github.com/thebigman1244/IfElse
 
 License: MIT
 EOF

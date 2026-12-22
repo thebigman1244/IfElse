@@ -6,17 +6,17 @@ Foundation pairs a local arithmetic and lookup engine with a single compiled lib
 
 ## Install
 
-Allow 6 GiB free. From a writable folder, download the [installer](https://github.com/thebigman1244/IfElse-3GB/blob/main/install.sh) and run it.
+Allow 6 GiB free. From a writable folder, download the [installer](https://github.com/thebigman1244/IfElse/blob/main/install.sh) and run it.
 
 ```sh
-curl -fL https://raw.githubusercontent.com/thebigman1244/IfElse-3GB/main/install.sh -o ifelse-install.sh
+curl -fL https://raw.githubusercontent.com/thebigman1244/IfElse/main/install.sh -o ifelse-install.sh
 bash ifelse-install.sh 3gb
 ./ifelse-3gb/ifelse-3gb
 ```
 
 ## Manual installation
 
-Save the [binary archive](https://github.com/thebigman1244/IfElse-3GB/releases/download/v1.0.0/ifelse-3gb-v1.0.0-macos-arm64.tar.gz) and [SHA256SUMS](https://github.com/thebigman1244/IfElse-3GB/releases/download/v1.0.0/SHA256SUMS) together in a new folder. From that folder run
+Save the [binary archive](https://github.com/thebigman1244/IfElse/releases/download/v1.0.0/ifelse-3gb-v1.0.0-macos-arm64.tar.gz) and [SHA256SUMS](https://github.com/thebigman1244/IfElse/releases/download/v1.0.0/SHA256SUMS) together in a new folder. From that folder run
 
 ```sh
 (
@@ -35,9 +35,9 @@ Archive SHA-256 is `02dea22bbd8eb2ba6772dc5bc7997b750209a3866578db7faa1b4cd0580b
 
 ## Verification
 
-- 3,000,460,098 bytes of [generated module source](https://github.com/thebigman1244/IfElse-3GB/tree/v1.0.0/generated/cpp) and 3,559,799,376 bytes of compiled library.
+- 3,000,460,098 bytes of [generated module source](https://github.com/thebigman1244/IfElse/tree/v1.0.0/generated/cpp) and 3,559,799,376 bytes of compiled library.
 - 40 curated lookup entries and 2,048 synthetic fixtures. Each request is independent.
-- [Complete sweep](https://github.com/thebigman1244/IfElse-3GB/blob/v1.0.0/benchmarks/full_test_results.txt) checksum `4395663707413328957`.
-- [Original run](https://github.com/thebigman1244/IfElse-3GB/blob/v1.0.0/benchmarks/full_results.txt) measured 31,828.6 repeated greetings/s. Use the later [family leaderboard](https://github.com/thebigman1244/IfElse-3GB/blob/main/benchmarks/README.md) for comparisons across releases.
+- [Complete sweep](https://github.com/thebigman1244/IfElse/blob/v1.0.0/benchmarks/full_test_results.txt) checksum `4395663707413328957`.
+- [Original run](https://github.com/thebigman1244/IfElse/blob/v1.0.0/benchmarks/full_results.txt) measured 31,828.6 repeated greetings/s. Use the later [family leaderboard](https://github.com/thebigman1244/IfElse/blob/main/benchmarks/README.md) for comparisons across releases.
 
-[Model card](https://github.com/thebigman1244/IfElse-3GB/blob/main/MODEL_CARD.md) · [Installation help](https://github.com/thebigman1244/IfElse-3GB/blob/main/docs/INSTALL.md)
+[Model card](https://github.com/thebigman1244/IfElse/blob/main/MODEL_CARD.md) · [Installation help](https://github.com/thebigman1244/IfElse/blob/main/docs/INSTALL.md)

@@ -1,6 +1,6 @@
 # Reasoning release verification
 
-[Published files](https://github.com/thebigman1244/IfElse-3GB/releases/tag/v2.0.0) · [Installation](INSTALL.md) · [Build](BUILD14.md)
+[Published files](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) · [Installation](INSTALL.md) · [Build](BUILD14.md)
 
 ## Published assets
 
