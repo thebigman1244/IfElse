@@ -1,49 +1,43 @@
-# IfElse-3GB LCM Model Card
+# IfElse-3GB · Foundation
 
-## Model details
+**Model card** · [v1.0.0](https://github.com/thebigman1244/IfElse-3GB/releases/tag/v1.0.0) · [MIT](LICENSE) · [Installation](docs/INSTALL.md)
 
-IfElse-3GB is a deterministic, local Large Conditional Model. It has no neural network, no learned weights, no training run, and no runtime model download. The interactive front end is C++17 with a C bridge; optional generated smoke code is Rust. The complete generated catalog is compiled into a local shared library and loaded by the full launcher on demand.
+Foundation is the reference implementation of a Large Conditional Model. One shared library exposes the entire catalog through a single dispatcher. Use it to trace a prompt into compiled code, reproduce a module result or compare a monolithic build with [Reasoning](MODEL_CARD_14GB.md).
 
-## Intended use
+## Specification
 
-The project is intended for demonstrations of branch-heavy programming, playful overengineering, local calculator use, and release-engineering exercises. It can answer curated questions and synthetic parody Q/A entries and execute the complete generated conditional catalog through the full interactive executable.
+| Property | Released configuration |
+|---|---|
+| Platform | macOS on Apple silicon |
+| Runtime | Offline C++17 CLI with a C bridge |
+| Generated C++ | 3,000,460,098 bytes in [2,382 modules](generated/cpp) |
+| Module geometry | 2,048 rules per module, eight arms per rule |
+| Compiled catalog | 3,559,799,376 bytes in `libifelse_catalog.dylib` |
+| Launcher | `ifelse-3gb` |
+| Lookup | 40 curated entries and 2,048 synthetic entries |
+| Session state | Independent prompts |
 
-## Out-of-scope use
+The [engine](src/engine.cpp) evaluates arithmetic and selects fixed replies. The [generator](tools/generate.cpp) supplies the integer functions behind `--catalog`. The numeric result appears alongside ordinary text replies and has no influence on their wording. There are no trained parameters, training corpus or runtime API calls.
 
-It is not a factual assistant, a safety system, a neural language model, or a replacement for a verified knowledge base. Synthetic catalog outputs must not be interpreted as real-world claims.
+## Reference checks
 
-## Data and generation
+From the extracted directory, call the first and last modules directly.
 
-The curated answers are handwritten in `src/engine.cpp`. Another 2,048 unique parody Q/A entries are generated locally in `src/knowledge_catalog.cpp` by `tools/generate_knowledge.cpp`. The large catalog is produced locally by `tools/generate.cpp` using deterministic constants and unsigned arithmetic. No external dataset, neural network, or API inference is used by the generated runtime.
+```console
+$ ./ifelse-3gb --catalog 0 42
+module=0 value=42 result=17780631814432537083
+$ ./ifelse-3gb --catalog 2381 42
+module=2381 value=42 result=9063905139166817947
+```
 
-## Full-catalog performance
+The [full test](benchmarks/full_test_results.txt) recorded checksum `4395663707413328957` across all 2,382 modules. The [shared run](benchmarks/family_results.txt) measured 32,846.6 warm replies/s for repeated `hello` and approximately 3.29 GiB peak resident memory during the separate all-module test.
 
-These are actual measurements from `benchmarks/full_results.txt`, produced on 2026-12-21 on macOS ARM64:
+Foundation passed **6 of 10** [family checks](benchmarks/FAMILY.md). The remaining four exercise snippet retrieval, two reasoning prompts and name recall, all outside the Foundation command set. The score measures coverage of those specific requests.
 
-| Measurement | Result |
-|---|---:|
-| Launcher size | 328,328 bytes (0.313 MiB) |
-| Catalog library size | 3,559,799,376 bytes (3,394.889 MiB) |
-| Combined launcher + library | 3,560,127,704 bytes |
-| Launcher startup, 20 runs | 1,360.74 µs average |
-| First catalog call, 3 runs | 22,574.8 µs average |
-| Warm responses | 100 in 3.14183 ms; 31,828.6 responses/s |
-| Direct catalog calls | 500 in 125.804 ms; 3,974.44 calls/s |
-| Full benchmark peak RSS | 728,800 KiB |
-| All-module self-test peak RSS | 3.45098 × 10^6 KiB |
+## Limits and appropriate use
 
-Startup measurements use fork/exec and high-resolution timers. First-catalog-call measurements include process and library loading; response measurements are warm, in-process measurements. Timings vary with host load and operating-system page caching. Run `make bench-full` for fresh values.
+Use Foundation for control-flow experiments, build studies and small calculator tasks. Substring matching can return unrelated answers. The [synthetic entries](src/knowledge_catalog.cpp) exercise lookup behavior and have no factual authority. Floating-point results can round. Verify answers independently before relying on them.
 
-## Verification
+Keep the library beside the launcher. A compact source build retains the text engine but reports zero catalog modules. Linux and Windows builds remain unverified.
 
-- Compact CLI calculation, curated and generated knowledge, conversation, interactive, and budget tests pass.
-- The complete catalog build compiled all 2,382 module objects and linked the complete shared library.
-- `make test-full` passes direct first/last-module accuracy checks, chatbot integration, and the compact regression suite against the full launcher.
-- The full self-test executes every generated module through the dispatcher twice for determinism. Its checksum is `4395663707413328957`.
-- The self-test confirms that a chatbot reply contains the exact result of a direct catalog call.
-- Source verification measured 3,000,460,098 bytes across 2,382 modules, with no comment or blank-line padding matches.
-- Budget tests cover pending retries, commits, releases, hard-budget refusal, and target-budget refusal.
-
-## Limitations
-
-The full launcher requires `libifelse_catalog.dylib` beside it on macOS, or `IFELSE_CATALOG_PATH` set to the library. The catalog library is necessarily large, and full compilation/linking is resource-intensive. Only macOS ARM64 has been tested; Linux and Windows are untested. Knowledge lookup uses simple substring matching. Arithmetic uses floating point. The project does not provide factual reliability or safety guarantees. Release `v1.0.0` provides compiled macOS ARM64 artifacts; Linux and Windows artifact coverage remains untested.
+[Architecture](ARCHITECTURE.md) · [Build from source](docs/BUILD.md) · [Scaling analysis](docs/SCALING.md)

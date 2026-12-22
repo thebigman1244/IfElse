@@ -1,55 +1,25 @@
-# Release checklist
+# Release verification
 
-## Before packaging
+[Foundation release](https://github.com/thebigman1244/IfElse-3GB/releases/tag/v1.0.0) · [Reasoning release](RELEASE14.md) · [Installation](INSTALL.md)
 
-1. Run `make test`.
-2. Run `make test-full`.
-3. Run `make bench-full`.
-4. Run `make verify`.
-5. Review `README.md`, `MODEL_CARD.md`, and `ARCHITECTURE.md` against the actual build.
+The repository keeps Foundation source in Git and distributes Reasoning source as release assets. The annotated tags identify the code for each build. The installation guides and release descriptions can change independently of the original archives.
 
-The packager refuses to proceed without the full launcher, catalog library, and full benchmark results.
+## Foundation
 
-## Package
+From a complete checkout with the [full build](BUILD.md), run `make test`, `make test-full`, `make bench-full` and `make verify` in a disposable working copy. Review changes to measurement logs before saving them. For a prebuilt checkout with current test binaries, `tests/run_full_tests.sh` leaves these logs alone.
+
+Verify the committed source tree without printing generated code.
 
 ```sh
-make package
+git ls-tree -r --long v1.0.0 generated/cpp |
+  awk '$5 ~ /module_[0-9]+\.cpp$/ {bytes += $4; files++} END {printf "%d modules, %.0f bytes\n", files, bytes}'
+git diff --exit-code v1.0.0 HEAD -- generated
 ```
 
-The output is one compiled archive and one checksum:
+Expect 2,382 modules, 3,000,460,098 bytes and an empty diff. For the [published binary](../RELEASE_NOTES_v1.0.0.md), run `bash install.sh 3gb /absolute/path/to/assets` in a clean checkout. The installer pins the original hash and tests both ends of the catalog.
 
-- `dist/ifelse-3gb-v1.0.0-macos-arm64.tar.gz`
-- `dist/SHA256SUMS`
+## Packaging a local build
 
-The archive contains:
+Use `make package` in a fresh build tree. The [packager](../tools/package_release.sh) writes one macOS archive and its SHA-256 file to `dist/`. For another output location, pass a new absolute directory to `tools/package_release.sh` after verification. A rebuilt archive can differ from the published file, including when only the bundled model card changed. Verify local builds against their own checksums.
 
-- `ifelse-3gb` launcher
-- `libifelse_catalog.dylib`
-- `LICENSE`
-- `MODEL_CARD.md`
-- Installation notes and internal checksums
-
-The package script rejects an archive at or above GitHub's 2 GiB per-asset limit. Source is committed directly to the repository, so the release does not duplicate a source archive.
-
-Verify the archive, extract it, and run:
-
-```sh
-shasum -a 256 -c SHA256SUMS
-tar -xzf ifelse-3gb-v1.0.0-macos-arm64.tar.gz
-cd ifelse-3gb-v1.0.0-macos-arm64
-./ifelse-3gb
-```
-
-## Publish v1.0.0
-
-```sh
-gh release create v1.0.0 \
-  dist/ifelse-3gb-v1.0.0-macos-arm64.tar.gz \
-  dist/SHA256SUMS \
-  --title "IfElse-3GB v1.0.0 — Large Conditional Model" \
-  --notes-file RELEASE_NOTES_v1.0.0.md
-```
-
-Do not upload until the user approves.
-
-After publication, verify with the Git tree API that all 2,382 generated modules are present and sum to 3,000,460,098 bytes. Download the release archive, validate its checksum, extract it, and run the catalog self-test.
+For a new release, assign its own version in the launcher and packaging scripts. Record compiler settings, platform and benchmark conditions. Validate the extracted launcher, compare checksums and test the public URLs. Keep historical tags, binaries and installer pins intact.

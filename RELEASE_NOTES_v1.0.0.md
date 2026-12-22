@@ -1,49 +1,43 @@
-# IfElse-3GB v1.0.0
+# IfElse-3GB · Foundation
 
-### The first Large Conditional Model release
+**v1.0.0** · macOS on Apple silicon · MIT
 
-IfElse-3GB is a fully offline, deterministic AI parody with zero neural parameters, zero training, and zero runtime API calls. Every decision is conditional logic.
-
-## Specifications
-
-- 3,000,460,098 bytes of generated C++ source
-- 2,382 committed source modules
-- 3,559,799,376-byte compiled catalog
-- Zero neural network parameters
-- Zero training
-- Zero runtime API calls
-- 2,088 hardcoded knowledge entries
-- 31,828.6 warm chatbot responses per second, measured
-- Fully offline execution
-- macOS ARM64 tested
+Foundation pairs a local arithmetic and lookup engine with a single compiled library. Ordinary text replies include a reproducible integer from one of 2,382 generated functions. Direct dispatch exposes the same functions through `--catalog`.
 
 ## Install
 
+Allow 6 GiB free. From a writable folder, download the [installer](https://github.com/thebigman1244/IfElse-3GB/blob/main/install.sh) and run it.
+
 ```sh
-shasum -a 256 -c SHA256SUMS
-tar -xzf ifelse-3gb-v1.0.0-macos-arm64.tar.gz
-cd ifelse-3gb-v1.0.0-macos-arm64
-./ifelse-3gb
+curl -fL https://raw.githubusercontent.com/thebigman1244/IfElse-3GB/main/install.sh -o ifelse-install.sh
+bash ifelse-install.sh 3gb
+./ifelse-3gb/ifelse-3gb
 ```
 
-Keep the launcher and `libifelse_catalog.dylib` together. The complete source is in the repository.
+## Manual installation
+
+Save the [binary archive](https://github.com/thebigman1244/IfElse-3GB/releases/download/v1.0.0/ifelse-3gb-v1.0.0-macos-arm64.tar.gz) and [SHA256SUMS](https://github.com/thebigman1244/IfElse-3GB/releases/download/v1.0.0/SHA256SUMS) together in a new folder. From that folder run
+
+```sh
+(
+  set -e
+  shasum -a 256 -c SHA256SUMS
+  tar -xzf ifelse-3gb-v1.0.0-macos-arm64.tar.gz
+  cd ifelse-3gb-v1.0.0-macos-arm64
+  shasum -a 256 -c SHA256SUMS
+  ./ifelse-3gb --catalog 0 42
+)
+```
+
+Expect `module=0 value=42 result=17780631814432537083`. Keep the launcher beside `libifelse_catalog.dylib`.
+
+Archive SHA-256 is `02dea22bbd8eb2ba6772dc5bc7997b750209a3866578db7faa1b4cd0580b53a7`.
 
 ## Verification
 
-- All 2,382 modules execute twice in the full self-test.
-- Deterministic all-module checksum: `4395663707413328957`.
-- Known first and last module answers match.
-- Chatbot output is compared with a direct dispatcher result.
-- Source size and absence of comment/blank-line padding are verified.
-- A second build reuses completed objects, link batches, library, and launcher.
-- Release archive checksum is supplied separately.
+- 3,000,460,098 bytes of [generated module source](https://github.com/thebigman1244/IfElse-3GB/tree/v1.0.0/generated/cpp) and 3,559,799,376 bytes of compiled library.
+- 40 curated lookup entries and 2,048 synthetic fixtures. Each request is independent.
+- [Complete sweep](https://github.com/thebigman1244/IfElse-3GB/blob/v1.0.0/benchmarks/full_test_results.txt) checksum `4395663707413328957`.
+- [Original run](https://github.com/thebigman1244/IfElse-3GB/blob/v1.0.0/benchmarks/full_results.txt) measured 31,828.6 repeated greetings/s. Use the later [family leaderboard](https://github.com/thebigman1244/IfElse-3GB/blob/main/benchmarks/README.md) for comparisons across releases.
 
-## Platform support
-
-macOS ARM64 is tested. Linux and Windows are untested.
-
-## Notes
-
-The 3.56 GB catalog is compiled code, not a download-on-demand service. The launcher loads it locally. Response figures are measured; "Large Conditional Model" is both architecture and marketing.
-
-License: MIT.
+[Model card](https://github.com/thebigman1244/IfElse-3GB/blob/main/MODEL_CARD.md) · [Installation help](https://github.com/thebigman1244/IfElse-3GB/blob/main/docs/INSTALL.md)

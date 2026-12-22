@@ -1,116 +1,80 @@
-# IfElse-14GB
+# Using IfElse-14GB
 
-### The second Large Conditional Model
+[Install Reasoning](docs/INSTALL.md) · [Model card](MODEL_CARD_14GB.md) · [Architecture](ARCHITECTURE.md) · [Source build](docs/BUILD14.md)
 
-IfElse-14GB is the next local, deterministic conditional-logic parody in the IfElse family. The generated catalog contains **14,001,155,021 bytes across 2,779 C++ modules**, divided into eight independently loadable shards totaling **16,611,473,584 compiled bytes**. It uses a different generator seed from IfElse-3GB; the original 3 GB source catalog is unchanged.
+Run the following examples from the extracted macOS release directory. For a full source build, replace `./ifelse-14gb` with `./build14/ifelse-14gb` from the repository root.
 
-The runtime is C++ and C only. It has no Python runtime, neural network, learned weights, training step, network client, or runtime external inference. The large generated catalog produces synthetic branch results; those results are not factual answers.
+## Change one input
 
-## Model family
+The rate rule takes the first three numbers as distance, elapsed time and target time. Change only the distance and the answer changes proportionally.
 
-| Model | Status | Generated source | Distribution |
-|---|---|---:|---|
-| IfElse-3GB | released as v1.0.0 | 3,000,460,098 bytes | original release and committed source catalog |
-| IfElse-14GB | new generation | 14,001,155,021 bytes | v2.0.0 compiled and source release assets |
-| IfElse-32GB | planned | not generated | not released |
-| IfElse-70GB | planned | not generated | not released |
-
-## Local capabilities
-
-The handwritten runtime adds deterministic local commands alongside the original parody catalog:
-
-- `/calc EXPRESSION` evaluates arithmetic with precedence, parentheses, division, and modulo.
-- `/fact TOPIC` searches curated factual entries and the existing generated parody entries.
-- `/code TOPIC` returns hardcoded C++ snippets for factorial, Fibonacci, binary search, hello world, string reversal, and sorting.
-- `/reason PROBLEM` evaluates arithmetic, rate/distance problems with visible steps, and a small set of hardcoded syllogisms.
-- Ordinary conversation can retain in-memory values with `remember my name is Ada`, `what is my name`, `what do you remember`, and `forget name`.
-- `/catalog MODULE VALUE` invokes any generated module through the sharded loader.
-
-Context is process-local and is not persisted to disk. Reasoning is rule-based, not general artificial intelligence. `Makefile14` sets the optional API budget guard to a $1 hard cap and $0.50 target; the project ledger is included in `benchmarks14/api_ledger.txt` and can be rechecked with `make -f Makefile14 api-status14`. See `MODEL_CARD_14GB.md` for limitations.
-
-## Build and test
-
-Requirements are macOS ARM64, Apple Clang 17 or newer, `make`, and enough disk for source, objects, link batches, shard libraries, and release archives. The supplied build defaults to two workers and 32-object batches; lower them for a smaller machine.
-
-```sh
-make -f Makefile14 generate14
-IFELSE_BUILD_JOBS=2 IFELSE_CATALOG_BATCH_SIZE=32 make -f Makefile14 full
-make -f Makefile14 test-full
-make -f Makefile14 bench-full
-make -f Makefile14 verify
+```console
+$ ./ifelse-14gb --reason 'a train travels 60 miles in 2 hours, how far in 5 hours'
+Step 1: speed = 60 / 2 = 30 miles per hour. Step 2: distance = 30 * 5 = 150 miles.
+$ ./ifelse-14gb --reason 'a train travels 90 miles in 2 hours, how far in 5 hours'
+Step 1: speed = 90 / 2 = 45 miles per hour. Step 2: distance = 45 * 5 = 225 miles.
 ```
 
-The generator settings are fixed in `Makefile14`: 14,000,000,000 target bytes, 8,192 rules per module, eight branches, one operation per branch, seed 14,000,000,000, and eight shards. Generation writes only `generated14`; it does not remove `generated/cpp` or the 3 GB build.
+The trigger is the substring `train` or `how far`. The engine assumes miles and hours, ignores additional numbers and rejects zero elapsed time. It cannot infer units or rearrange the problem.
 
-The full build compiles modules independently with resumable object files, then links each shard separately. Completed objects and batches are reused. The loader keeps only one shard resident at a time, which bounds catalog memory use during the all-module self-test. Packaging additionally requires 50 GiB free by default.
+Now change one name.
 
-## Install the compiled release
-
-Download every `ifelse-14gb-v2.0.0-macos-arm64.tar.gz.part_*` asset and the release checksum files. Reconstruct and extract the compiled archive:
-
-```sh
-cat ifelse-14gb-v2.0.0-macos-arm64.tar.gz.part_* > ifelse-14gb-v2.0.0-macos-arm64.tar.gz
-shasum -a 256 -c SHA256SUMS
-tar -xzf ifelse-14gb-v2.0.0-macos-arm64.tar.gz
-cd ifelse-14gb-v2.0.0-macos-arm64
-./ifelse-14gb
+```console
+$ ./ifelse-14gb --reason 'Tom is a cat'
+Step 1: the hardcoded premise says all cats are mammals. Step 2: Tom is a cat. Therefore, Tom is a mammal.
+$ ./ifelse-14gb --reason 'Mira is a cat'
+No hardcoded reasoning rule matched that problem.
 ```
 
-The archive contains the launcher, all eight shard libraries, license, model card, installation notes, and measured results. Keep the shard libraries beside the launcher or set `IFELSE_CATALOG_PATH` to their directory.
+The first example computed an answer. The second pair exposes a literal pattern in the [reasoning table](src14/engine.cpp). This distinction matters when reading the [benchmark results](benchmarks/FAMILY.md).
 
-To reconstruct the source archive instead, download the `ifelse-14gb-v2.0.0-source.tar.gz.part_*` assets and `SOURCE_SHA256SUMS`:
+## Inspect session memory
 
-```sh
-cat ifelse-14gb-v2.0.0-source.tar.gz.part_* > ifelse-14gb-v2.0.0-source.tar.gz
-shasum -a 256 -c SOURCE_SHA256SUMS
-tar -xzf ifelse-14gb-v2.0.0-source.tar.gz
-```
-
-The source archive contains the generated catalog and the reproducible generator; it is not a second repository.
-
-## Measured family comparison
-
-The final performance run was sequential after both builds finished. Full output is in `benchmarks/family_results.txt`.
-
-| Measurement | IfElse-3GB | IfElse-14GB |
-|---|---:|---:|
-| Shared accuracy cases | 6/10 (60%) | 10/10 (100%) |
-| Reasoning / code / context | 0/2 / 0/1 / no | 2/2 / 1/1 / yes |
-| Generated source / modules | 3,000,460,098 / 2,382 | 14,001,155,021 / 2,779 |
-| Compiled catalog bytes | 3,559,799,376 | 16,611,473,584 |
-| Launcher startup average | 1,292.39 µs | 1,505.22 µs |
-| First-catalog startup average | 1,713.33 µs | 2,856.08 µs |
-| Warm responses | 32,846.6/s | 9,382.26/s |
-| Direct catalog calls | 54,460.5/s | 12,047.7/s |
-| Benchmark peak RSS | 4,752 KiB | 7,712 KiB |
-| All-module self-test peak RSS | 3.45093e+06 KiB | 2.01715e+06 KiB |
-| Build time | 776 s fresh sandbox* | 3,179 s resumed; 3,299 s active total† |
-| All-module checksum | 4395663707413328957 | 14422299745491494156 |
-
-\* The fresh 3 GB build used two workers and 32-object batches while the 14 GB build was active; it is not an idle-machine timing. † The first 14 GB invocation hit a 120-second harness timeout. An uninterrupted full-build time was not measured. A later resume check reused completed artifacts in 6 seconds with `build_reused=1`.
-
-## Verification and benchmarks
-
-- `tools/verify14_source.sh` streams the generated source, checks the byte target, rule counts, comment/blank-line padding, and duplicate rule bodies with exact comparison for matching hash groups. The complete run passed with 22,765,568 unique rule bodies and zero duplicates; see `benchmarks14/source_audit.txt`.
-- `tests14/full_catalog_selftest.cpp` executes every module twice through the dispatcher and checks chatbot/catalog agreement. The complete run passed all 2,779 modules with checksum `14422299745491494156` and peak RSS `2.01715e+06 KiB`.
-- `tools/build14_known_answers.sh` builds standalone first/last-module drivers for known-answer checks.
-- The exact generator settings were spot-checked by regenerating the first module and comparing it byte-for-byte with `generated14/cpp/module_00000.cpp`.
-- `tools/benchmark_family.sh` runs the same accuracy cases, complete self-tests, and performance harness against both generations.
-- `tools/verify14_release_assets.sh DOWNLOAD_DIR` verifies downloaded release parts, reconstructed archives, source contents, and the extracted launcher.
-
-Actual measurements are recorded in `benchmarks/family_results.txt`, `benchmarks14/full_results.txt`, and `benchmarks14/full_test_results.txt`. No benchmark value is asserted without a corresponding local run.
-
-## Repository layout
+Start `./ifelse-14gb` without arguments. Enter each line after the prompt in the same session.
 
 ```text
-generated/cpp/       original committed 3 GB catalog
-generated14/         local 14 GB catalog; distributed as source release assets
-src14/               14 GB CLI, engine, and sharded dynamic loader
-include14/           14 GB public runtime header
-tests14/             compact and full-catalog tests
-benchmarks14/        14 GB measurements and test logs
-tools/               generator, resumable build, audit, benchmarks, packager
-Makefile14           independent 14 GB build entry point
+ifelse14> remember my name is Ada
+Remembered name: Ada
+ifelse14> what is my name
+Your name is Ada.
+ifelse14> /context
+name=Ada
+
+ifelse14> forget name
+Forgot context key: name
+ifelse14> what is my name
+I do not remember your name.
+ifelse14> /quit
 ```
 
-The joke scales. The branches are real. The reasoning is still mostly hardcoded.
+| Input | Storage key |
+|---|---|
+| `remember my name is Ada` | `name` |
+| `remember my favorite color is teal` | `favorite_color` |
+| `remember I like trains` | `like` |
+| `remember platform 4` | `note` |
+
+A second write replaces the value under that key. Use `forget KEY` to remove it. A separate `what did you just discuss` command recalls the last matched fact, code or reasoning prompt routed through ordinary chat. Direct `/code` and `/reason` commands bypass that update. A new process starts empty, so separate shell invocations cannot share memory.
+
+## Retrieve a snippet
+
+```console
+$ ./ifelse-14gb --code factorial
+C++ factorial:
+unsigned long long factorial(unsigned int n) {
+    if (n <= 1) { return 1; } else { return n * factorial(n - 1); }
+}
+```
+
+The other topics are `fibonacci`, `binary search`, `hello world`, `reverse string` and `sort`. These are fixed examples. Review their assumptions before reuse. For instance, the factorial snippet overflows a 64-bit result at 21.
+
+## Exercise the catalog
+
+The commands above run entirely in the response engine. To exercise the generated C++ directly, supply a global module number from 0 to 2,778 and an unsigned 64-bit input in decimal.
+
+```console
+$ ./ifelse-14gb --catalog 2778 42
+module=2778 value=42 result=8095032558978075291
+```
+
+This reaches shard 07. A successful `--stats` alone does not test library loading. Check standard error for loader diagnostics and verify all eight libraries using the [installation guide](docs/INSTALL.md). A compact build deliberately reports `catalog=compact-stub` for direct calls.

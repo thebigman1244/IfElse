@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 out=${1:-"$root/dist"}
 version=v1.0.0
 name="ifelse-3gb-${version}-macos-arm64"
@@ -16,7 +16,12 @@ if [ ! -f "$root/benchmarks/full_results.txt" ]; then
     exit 1
 fi
 
-rm -rf "$out"
+# Never clear an existing release or an arbitrary caller-supplied directory.
+mkdir -p "$(dirname -- "$out")"
+mkdir -- "$out" || {
+    echo "Choose a new output directory for this build: $out" >&2
+    exit 1
+}
 mkdir -p "$out/.stage/$name"
 stage="$out/.stage/$name"
 cp "$root/build/ifelse-full" "$stage/ifelse-3gb"
@@ -25,7 +30,7 @@ cp "$root/LICENSE" "$root/MODEL_CARD.md" "$stage/"
 chmod +x "$stage/ifelse-3gb"
 
 cat > "$stage/README.txt" <<'EOF'
-IfElse-3GB v1.0.0 — Large Conditional Model
+IfElse-3GB v1.0.0 · Large Conditional Model
 macOS ARM64 compiled model
 
 Launch:

@@ -1,17 +1,17 @@
 # API budget guard
 
-The project's generation and tests make no direct API requests. The guard is provided so a future client cannot silently exceed the requested spending limits.
+Neither model uses this tool. The generator, tests and runtime work offline. This optional utility tracks reservations for clients that explicitly call it. The [Reasoning ledger](../benchmarks14/api_ledger.txt) contains no reservations.
 
 ## Configuration
 
-Set both prices explicitly in dollars per million tokens:
+Run `make compact` to build the tool. Set both prices in dollars per million tokens before reserving a request.
 
 ```sh
 export IFELSE_API_INPUT_PRICE_PER_MILLION=...
 export IFELSE_API_OUTPUT_PRICE_PER_MILLION=...
 ```
 
-The hard budget defaults to `$3.00`; the target defaults to `$0.50`:
+The standalone default budget is $3.00 with a $0.50 target. Makefile14 sets a $1.00 budget for its recipes.
 
 ```sh
 export IFELSE_API_BUDGET_USD=3.00
@@ -55,7 +55,3 @@ Inspect the ledger with:
 The status reports committed dollars, pending estimated dollars, total reserved dollars, remaining hard-budget dollars, and record count. Ledger updates use an exclusive lock; status uses a shared lock.
 
 The guard is deliberately not a network client. A future client must call `reserve` before sending, use conservative output estimates, and call `commit` or `release` afterward. If actual usage exceeds the reservation, the client must surface that event rather than hiding it.
-
-## Measured build expenditure
-
-No direct Venice API request was made by the generator, compiler, tests, benchmarks, or packager. Their direct API expenditure is `$0.00`. The build environment does not expose a billing statement for the surrounding conversation, so no claim is made about that separate inference charge.

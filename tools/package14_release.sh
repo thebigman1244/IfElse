@@ -1,13 +1,12 @@
 #!/bin/sh
 set -eu
 
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
 out=${1:-"$root/dist14"}
 version=v2.0.0
 name="ifelse-14gb-${version}-macos-arm64"
 source_name="ifelse-14gb-${version}-source"
-work="$out/.work"
 chunk_bytes=536870912
 asset_limit=2147483648
 package_min_free_kb=${IFELSE14_PACKAGE_MIN_FREE_KB:-52428800}
@@ -27,20 +26,32 @@ for required in MODEL_CARD_14GB.md README_14GB.md docs/BUILD14.md RELEASE_NOTES_
     fi
 done
 
-mkdir -p "$out"
+for shard in 00 01 02 03 04 05 06 07; do
+    test -s "build14/shards/libifelse14_shard_$shard.dylib" || {
+        echo "missing macOS shard $shard" >&2
+        exit 1
+    }
+done
+# Never clear an existing release or an arbitrary caller-supplied directory.
+mkdir -p "$(dirname -- "$out")"
+mkdir -- "$out" || {
+    echo "Choose a new output directory for this build: $out" >&2
+    exit 1
+}
+out=$(CDPATH='' cd "$out" && pwd)
+work="$out/.work"
 available_kb=$(df -k "$out" | awk 'NR == 2 {print $4}')
 if [ "$available_kb" -lt "$package_min_free_kb" ]; then
     echo "insufficient free disk for packaging: ${available_kb} KiB available, ${package_min_free_kb} KiB required" >&2
     exit 1
 fi
-rm -rf "$work"
-mkdir -p "$work"
-find "$out" -maxdepth 1 -type f \( -name "${name}*" -o -name "${source_name}*" -o -name 'SHA256SUMS' -o -name 'SOURCE_SHA256SUMS' -o -name 'ARCHIVE_SHA256SUMS' \) -delete
+mkdir "$work"
 
 stage="$work/$name"
 mkdir -p "$stage"
 ln build14/ifelse-14gb "$stage/ifelse-14gb" 2>/dev/null || cp build14/ifelse-14gb "$stage/ifelse-14gb"
-for library in build14/shards/libifelse14_shard_*; do
+for shard in 00 01 02 03 04 05 06 07; do
+    library="build14/shards/libifelse14_shard_$shard.dylib"
     ln "$library" "$stage/${library##*/}" 2>/dev/null || cp "$library" "$stage/${library##*/}"
 done
 cp LICENSE "$stage/LICENSE"
@@ -52,9 +63,8 @@ if [ -f benchmarks/family_results.txt ]; then
 fi
 cp benchmarks14/source_manifest.txt "$stage/SOURCE_MANIFEST.txt"
 cp benchmarks14/api_ledger.txt "$stage/API_LEDGER.txt"
-chmod +x "$stage/ifelse-14gb"
 cat > "$stage/README.txt" <<'EOF'
-IfElse-14GB v2.0.0 — Large Conditional Model
+IfElse-14GB v2.0.0 · Large Conditional Model
 macOS ARM64 compiled model
 
 Launch:
@@ -91,7 +101,7 @@ rm -rf "$stage"
 tar -czf "$work/$source_name.tar.gz" \
     generated14 Makefile Makefile14 include include14 src src14 tests tests14 tools benchmarks benchmarks14 docs \
     .gitignore .gitattributes LICENSE CITATION.cff README.md README_14GB.md MODEL_CARD.md MODEL_CARD_14GB.md \
-    ARCHITECTURE.md CHANGELOG.md RELEASE_NOTES_v2.0.0.md
+    ARCHITECTURE.md CHANGELOG.md install.sh RELEASE_NOTES_v1.0.0.md RELEASE_NOTES_v2.0.0.md
 
 split_archive()
 {

@@ -1,22 +1,22 @@
 cff-version: 1.2.0
-message: "Cite this repository if the conditional arts require it."
-title: "IfElse-3GB: A Large Conditional Model"
+message: "Please cite IfElse and identify the model and release used in your experiments."
+title: "IfElse: Large Conditional Models"
 type: software
 authors:
   - name: "IfElse-3GB Contributors"
-version: 1.0.0
-date-released: 2026-12-21
+version: "2.0.0"
+date-released: 2026-12-22
 license: MIT
 repository-code: "https://github.com/thebigman1244/IfElse-3GB"
-url: "https://github.com/thebigman1244/IfElse-3GB"
+url: "https://github.com/thebigman1244/IfElse-3GB/releases/tag/v2.0.0"
 abstract: >-
-  An offline, deterministic Large Conditional Model parody containing
-  3,000,460,098 bytes of generated C++ conditional logic, 2,382 modules,
-  zero neural parameters, and zero runtime API calls.
+  IfElse implements deterministic, offline response engines and generated
+  C++ conditional catalogs. Foundation uses a single library. Reasoning
+  distributes its catalog across eight independently loadable shards.
 keywords:
-  - artificial intelligence
-  - parody
   - large conditional model
   - C++
-  - if-else
-  - offline
+  - control flow
+  - dynamic loading
+  - benchmarks
+  - satire
