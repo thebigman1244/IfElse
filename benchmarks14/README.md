@@ -19,7 +19,7 @@ These hit the first and last shards. Checking all eight requires broader coverag
 
 ## Measurements
 
-| Workload | [Standalone](full_results.txt) | [Family comparison](../benchmarks/family_perf_14gb.txt) |
+| Workload | [Standalone](full_results.txt) | [Original family comparison](../benchmarks/family_perf_14gb.txt) |
 |:--|--:|--:|
 | Launcher mean | 2,206.86 µs | 1,505.22 µs |
 | First catalog command mean | 5,674.37 µs | 2,856.08 µs |
@@ -27,6 +27,6 @@ These hit the first and last shards. Checking all eight requires broader coverag
 | Module 0 calls/s | 11,358.7 | 12,047.7 |
 | Benchmark peak RSS | 7,696 KiB | 7,712 KiB |
 
-The two runs used the same [throughput harness](../benchmarks/family_bench.cpp) at different times. The [family protocol](../benchmarks/FAMILY.md) explains the launch samples, shard switch and memory accounting. Use the family run for comparisons with Foundation.
+The two runs used the same [throughput harness](../benchmarks/family_bench.cpp) at different times. The [family protocol](../benchmarks/FAMILY.md) explains the launch samples, shard switch and memory accounting. Use the [three-generation run](../benchmarks/family_results_all.txt) for current comparisons.
 
 The [project ledger](api_ledger.txt) records zero reservations. It only covers this project's optional accounting tool and cannot report account-wide spending.

@@ -1,0 +1,131 @@
+{
+  "protocol": 1,
+  "calls_per_session": 128,
+  "rounds": 10,
+  "os": "Darwin",
+  "os_release": "25.5.0",
+  "machine": "arm64",
+  "python": "3.14.4",
+  "models": [
+    {
+      "version": "IfElse-3GB 1.0.0 (local conditional parody)",
+      "launcher_sha256": "287755ad87f57e87ef31d4842618dbec6c57cc0319aacc5bd986e3d6e910685e",
+      "endpoints": [
+        "module=0 value=42 result=17780631814432537083",
+        "module=2381 value=42 result=9063905139166817947"
+      ],
+      "sessions": {
+        "grouped": {
+          "elapsed_ns": [
+            5591208,
+            5301417,
+            5031084,
+            4861500,
+            4698000,
+            4728583,
+            4545959,
+            5428917,
+            4762333,
+            5107875
+          ],
+          "median_ms": 4.9463
+        },
+        "alternating": {
+          "elapsed_ns": [
+            4977292,
+            5892041,
+            4943459,
+            5462292,
+            4844042,
+            5403292,
+            4618834,
+            6329250,
+            4870333,
+            5483917
+          ],
+          "median_ms": 5.1903
+        }
+      }
+    },
+    {
+      "version": "IfElse-14GB 2.0.0 (local conditional parody)",
+      "launcher_sha256": "068238ee4cd1402688258617ac21982e3684442ecaf24598f2cb986da34f91a2",
+      "endpoints": [
+        "module=0 value=42 result=9352074353943845371",
+        "module=2778 value=42 result=8095032558978075291"
+      ],
+      "sessions": {
+        "grouped": {
+          "elapsed_ns": [
+            15284917,
+            15589750,
+            15626125,
+            14061500,
+            15556375,
+            14652083,
+            15033334,
+            14694500,
+            16644041,
+            14638500
+          ],
+          "median_ms": 15.1591
+        },
+        "alternating": {
+          "elapsed_ns": [
+            78205708,
+            83007833,
+            78507458,
+            80378792,
+            75748709,
+            79330166,
+            75810000,
+            80072959,
+            76715834,
+            79320209
+          ],
+          "median_ms": 78.9138
+        }
+      }
+    },
+    {
+      "version": "IfElse-32GB 3.0.0 (local conditional parody)",
+      "launcher_sha256": "9285066f92252fd88a7a206440608123a815eac68ff2d551a51e546552859937",
+      "endpoints": [
+        "module=0 value=42 result=15277269984667974139",
+        "module=6351 value=42 result=4027025897891310203"
+      ],
+      "sessions": {
+        "grouped": {
+          "elapsed_ns": [
+            16274208,
+            14600791,
+            16939375,
+            14576208,
+            15799625,
+            14572000,
+            15549875,
+            16954542,
+            15711875,
+            14435709
+          ],
+          "median_ms": 15.6309
+        },
+        "alternating": {
+          "elapsed_ns": [
+            74988416,
+            74650417,
+            75391042,
+            72831500,
+            74149042,
+            72813833,
+            75422708,
+            72762625,
+            75651875,
+            73041708
+          ],
+          "median_ms": 74.3997
+        }
+      }
+    }
+  ]
+}

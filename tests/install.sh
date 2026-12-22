@@ -25,6 +25,8 @@ reject() {
 grep -q foundation <<< "$(/bin/bash "$root/install.sh" --list)"
 grep -q reasoning <<< "$(/bin/bash "$root/install.sh" --help)"
 reject Usage
+grep -q 'expert.*v3.0.0' <<< "$(/bin/bash "$root/install.sh" --list)"
+reject Usage frontier
 reject Usage 70gb
 reject Usage 14gb ./extra unexpected
 mkdir ifelse-3gb
@@ -49,7 +51,14 @@ case "$1" in -s) echo Darwin;; -m) echo arm64;; esac
 SCRIPT
 printf '%s\n' '#!/bin/sh' 'echo header' 'echo disk 1 1 0' > ../bin/df
 chmod +x ../bin/df
-reject '24 GiB' 14gb ../assets
+reject '24 GiB' 14gb
+reject '56 GiB' expert
+reject '37 GiB' 32gb ../assets
+reject '17 GiB' 14gb ../assets
+reject '4 GiB' foundation ../assets
+printf '%s\n' '#!/bin/sh' 'echo header' 'echo disk 99999999 1 40000000' > ../bin/df
+reject '56 GiB' expert
+reject 'part_aa' IfElse-32GB ../assets
 printf '%s\n' '#!/bin/sh' 'echo header' 'echo disk 99999999 1 99999998' > ../bin/df
 reject 'part_aa' 14gb ../assets
 reject 'part_aa' reasoning ../assets
@@ -58,5 +67,27 @@ touch ../assets/ifelse-14gb-v2.0.0-macos-arm64.tar.gz.part_aa
 reject 'part_ab' 14gb ../assets
 echo broken > ../assets/ifelse-3gb-v1.0.0-macos-arm64.tar.gz
 reject 'checksum mismatch' 3gb ../assets
-[[ ! -e ifelse-3gb && ! -e ifelse-14gb ]]
+# Expert continues beyond az. Catch either a missing or an extra part.
+archive=ifelse-32gb-v3.0.0-macos-arm64.tar.gz
+for letter in {a..z}; do
+    echo broken > "../assets/$archive.part_a$letter"
+done
+reject 'part_ba' expert ../assets
+echo broken > "../assets/$archive.part_ba"
+reject 'checksum mismatch' 32gb ../assets
+
+# Capture the production URLs without downloading any archives.
+cat > ../bin/curl <<'SCRIPT'
+#!/bin/bash
+while [[ $1 != -o ]]; do shift; done
+echo broken > "$2"
+echo "$3" >> urls
+SCRIPT
+chmod +x ../bin/curl
+reject 'checksum mismatch' expert
+for part in aa ab ac ad ae af ag ah ai aj ak al am an ao ap aq ar as at au av aw ax ay az ba; do
+    echo "https://github.com/thebigman1244/IfElse/releases/download/v3.0.0/$archive.part_$part"
+done > expected
+diff -u expected urls
+[[ ! -e ifelse-3gb && ! -e ifelse-14gb && ! -e ifelse-32gb ]]
 echo 'Installer failure checks passed'

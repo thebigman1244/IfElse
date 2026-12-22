@@ -1,13 +1,26 @@
-# IfElse-32GB Expert Edition · v3.0.0
+# IfElse-32GB · Expert Edition
 
-The Expert Edition adds a 32,002,640,048-byte generated C++ catalog in 6,352 modules across 16 independently loadable shards. It preserves the offline Large Conditional Model architecture: no neural network, trained weights, Python runtime, or runtime API calls.
+Expert adds rules for time-first word problems, written numbers, single-premise deductions, factual lookups and debugging prompts. A session can remember up to 128 keys. The 16 libraries supply the numeric trace alongside a reply. The text engine runs offline without trained weights.
 
-Handwritten expert modules add supported proportion reasoning in either word order, generalized syllogisms, additional factual lookups, programming and debugging guidance, natural-language conversation, and bounded in-process memory. The generated catalog remains a parity-dispatch workload; its size is not presented as learned knowledge.
+## Install on Apple silicon
 
-The build produced 37,969,005,664 bytes of compiled libraries in 7,470 seconds; incremental rebuilds reused the catalog in 19–20 seconds. The full self-test passed all 6,352 modules twice with checksum `16421345474301398368`.
+Allow **56 GiB free** during installation. The installer fetches 27 macOS parts (14.40 GB), checks the combined archive and tests each shard.
 
-On the shared 15-case behavioral suite, Foundation passed 6 cases, Reasoning passed 8, and Expert Edition passed 15. Expert Edition passed all five reasoning cases, both programming cases, and the memory check. These are rule-based regression results, not a claim of general intelligence.
+```sh
+curl -fL -o ifelse-install.sh https://raw.githubusercontent.com/thebigman1244/IfElse/main/install.sh
+bash ifelse-install.sh expert
+./ifelse-32gb/ifelse-32gb --reason 'All feps are vops. Lin is a fep.'
+./ifelse-32gb/ifelse-32gb
+```
 
-The release includes split macOS ARM64 binary and full-source archives, checksums, a resumable generator/build, compact and full tests, and a shared three-generation benchmark protocol. Actual measurements and limitations are recorded in the release's `RESULTS.txt`, `TEST_RESULTS.txt`, `FAMILY_RESULTS.txt`, and `SOURCE_MANIFEST.txt` files.
+The conclusion is `Lin is a vop.` Type `/help` for commands or `/quit` to exit.
 
-Foundation v1.0.0 and Reasoning v2.0.0 remain unchanged.
+For [offline installation](https://github.com/thebigman1244/IfElse/blob/main/docs/INSTALL.md#manual-downloads-and-offline-installation), download the macOS parts through `.part_ba` and `SHA256SUMS`. For a [full source build](https://github.com/thebigman1244/IfElse/blob/main/docs/INSTALL.md#expert-source-archive), use the 35 custom source parts through `.part_bi`, `SOURCE_SHA256SUMS` and `ARCHIVE_SHA256SUMS`. The automatic GitHub snapshots omit the Expert catalog.
+
+## Measurements
+
+The generator produced 32,002,640,048 bytes of C++ across 6,352 modules. The recorded build took 7,470 seconds and produced 37,969,005,664 bytes of libraries. The full sweep checked every module twice at input 42 and recorded checksum `16421345474301398368`.
+
+Expert passed 15/15 release checks, compared with 8/15 for Reasoning and 6/15 for Foundation. On the separate 32-case evaluation it solved four time-first rate problems that Reasoning missed. The target time still has to come last. These public examples measure specific rules.
+
+[Model card](https://github.com/thebigman1244/IfElse/blob/main/MODEL_CARD_32GB.md) · [Examples](https://github.com/thebigman1244/IfElse/blob/main/README_32GB.md) · [Benchmarks](https://github.com/thebigman1244/IfElse/blob/main/benchmarks/README.md) · [Verify assets](https://github.com/thebigman1244/IfElse/blob/main/docs/RELEASE32.md) · [Reasoning v2](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) · [Foundation v1](https://github.com/thebigman1244/IfElse/releases/tag/v1.0.0)

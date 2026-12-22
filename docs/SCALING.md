@@ -1,54 +1,60 @@
 # Conditional model scaling laws
 
-[Architecture](../ARCHITECTURE.md) · [Benchmark protocol](../benchmarks/FAMILY.md) · [Measurements](../benchmarks/family_results.txt)
+[Architecture](../ARCHITECTURE.md) · [Protocol](../benchmarks/FAMILY32.md) · [Release run](../benchmarks/family_results_all.txt) · [Repeat run](../benchmarks/family_repeat_v3.txt)
 
-**The catalog grew by 4.67×. A single dispatch still calls one module.** The distinction between the number of modules available and the work inside the selected module explains why size, speed and peak memory move at different rates.
+**Expert has 2.29 times as many modules as Reasoning. Both execute 8,192 rules for one catalog call.** This generation grew the number of destinations while keeping the length of each route fixed.
 
 ## 1 · Capacity
 
-Let **M** be the number of generated modules and **R** the number of rules in each. The [generator](../tools/generate.cpp) emits a complete module at a time until the source reaches its byte target. Each rule has seven conditional tests and a final fallback. One arm updates a running unsigned integer. The total number of rule bodies is exactly **M × R** for this layout.
+Let **M** be the number of generated modules and **R** the rules in each. The [generator](../tools/generate.cpp) writes whole modules until it crosses the source target. Each rule has seven conditional tests and a final fallback. One arm updates an unsigned integer. The total number of rule bodies is exactly **M × R**.
 
-| Quantity | Foundation | Reasoning | Ratio |
+| Quantity | Foundation | Reasoning | Expert |
 |:--|--:|--:|--:|
-| Modules · M | 2,382 | 2,779 | 1.17× |
-| Rules per module · R | 2,048 | 8,192 | 4.00× |
-| Rule bodies · M × R | 4,878,336 | 22,765,568 | 4.67× |
-| Generated module source | 3,000,460,098 B | 14,001,155,021 B | 4.67× |
-| Compiled catalog | 3,559,799,376 B | 16,611,473,584 B | 4.67× |
+| Modules · M | 2,382 | 2,779 | 6,352 |
+| Rules per module · R | 2,048 | 8,192 | 8,192 |
+| Rule bodies · M × R | 4,878,336 | 22,765,568 | 52,035,584 |
+| Generated module source | 3,000,460,098 B | 14,001,155,021 B | 32,002,640,048 B |
+| Compiled catalog | 3,559,799,376 B | 16,611,473,584 B | 37,969,005,664 B |
 
-The rule counts follow from the [generator defaults](../tools/generate.cpp) and [Reasoning configuration](../Makefile14). The [source audit](../benchmarks14/source_audit.txt) independently counted the Reasoning bodies. Module source excludes dispatchers, headers and the handwritten runtime.
+Module source excludes dispatchers, headers and the handwritten engine. The [Reasoning](../benchmarks14/source_audit.txt) and [Expert](../benchmarks32/source_audit.txt) audits count distinct source bodies. Two different bodies can still produce the same result.
 
-With this fixed rule format, source size grows approximately linearly with the number of bodies. The two macOS builds each used about **1.186 compiled bytes per source byte**. That coefficient describes these artifacts. Compiler flags, architecture and linker layout can change it.
+With this rule format the catalogs use about 615 source bytes per body and 1.186 compiled bytes per source byte. These are empirical ratios for three macOS builds. Compiler flags, instruction set and linker layout can change them.
 
 ## 2 · Work per call
 
-One invocation of a module processes **R** rules. At fixed branch count, increasing **M** expands the set of possible destinations while increasing **R** adds work to every dispatch. The number of tests taken within each rule depends on the input. A compiler can also eliminate impossible comparisons.
+One catalog call processes **R** rules. The input controls how many comparisons each rule takes. The sharded loaders also scan shard offsets and may have to open a library. In the [shared run](../benchmarks/family_results_all.txt) we divided the elapsed time of each loop by its iteration count.
 
-| Mean elapsed time per operation | Foundation | Reasoning | Ratio |
+| Mean elapsed time | Foundation | Reasoning | Expert |
 |:--|--:|--:|--:|
-| Direct call to module 0 | 18.36 µs | 83.00 µs | 4.52× |
-| Warm response to `hello` | 30.44 µs | 106.58 µs | 3.50× |
+| Module 0 · 500 calls | 18.46 µs | 100.23 µs | 78.87 µs |
+| Warm `hello` · 100 replies | 31.10 µs | 145.77 µs | 85.17 µs |
 
-These are arithmetic means derived from the [recorded loop durations](../benchmarks/family_results.txt), dividing by 500 calls and 100 responses respectively. The direct loop changes input each time. The greeting loop repeats one input and includes text routing and formatting. The two loops visit different modules, so subtracting their means would give a poor estimate of the cost of text handling.
+The direct loop changes its input. The greeting loop repeats one input, selects a different module and includes text routing and formatting. Subtracting their means would give a poor estimate of the cost of text handling.
 
-The Reasoning run also pays for a shard change at the start of the direct loop. A workload alternating between two shards would exercise the loader much more often. A [separate 128-call experiment](../benchmarks/evaluation/LOCALITY.md) held the number of calls to each endpoint fixed. Alternating instead of grouping them raised median session time from 16.33 to 85.79 ms on Reasoning. The corresponding Foundation medians were 5.06 and 5.71 ms.
+The first timed direct call switches shards on both larger releases. On a [second run](../benchmarks/family_repeat_v3.txt) Reasoning completed 13,804.8 direct calls/s and Expert 13,186.4. The order reversed. Even with identical rule counts, the selected instructions, input, page cache and system load can affect these short loops.
 
 ## 3 · Working set
 
-Foundation maps one catalog library. The [Reasoning loader](../src14/catalog_dynamic.cpp) holds one handle, closes it on a shard change and opens the next library. Each of the eight shards covers 347 or 348 modules. The size of the mapped file and the number of its pages resident in memory are separate quantities.
+Foundation maps one library. [Reasoning](../src14/catalog_dynamic.cpp) keeps one of eight shard handles open. [Expert](../src32/catalog_dynamic.cpp) uses the same policy with sixteen. A switch closes the old handle and opens the new one.
 
-During the sequential all-module test, **peak RSS fell from about 3.29 GiB to 1.92 GiB**. This 42% drop is consistent with visiting one shard at a time. During the much shorter throughput benchmark, peak RSS instead rose from 4,752 to 7,712 KiB. The operating system, access order and process lifetime all matter. Dividing total library size by eight cannot predict peak memory.
+| Full sweep | Foundation | Reasoning | Expert |
+|---|---:|---:|---:|
+| Modules per library | 2,382 | 347 or 348 | 397 |
+| Mean library size | 3.56 GB | 2.08 GB | 2.37 GB |
+| Peak resident memory | 3.29 GiB | 1.92 GiB | 2.19 GiB |
+
+Expert’s compiled footprint grew 129% over Reasoning. Its average library grew 14%, close to the 14% rise in peak RSS during the sequential sweep. Resident pages depend on the OS and access pattern. In the shorter throughput process, Expert peaked at just 7,536 KiB.
+
+In the [128-command test](../benchmarks/evaluation/LOCALITY.md), alternating between the first and last modules triggered 127 shard switches instead of one. Median time rose from 15.63 to 74.40 ms on Expert and from 15.16 to 78.91 ms on Reasoning. The same change took Foundation from 4.95 to 5.19 ms.
 
 ## 4 · Compilation
 
-Both builds compile individual translation units and combine object files in batches. The [Foundation builder](../tools/build_catalog.sh) defaults to four workers and 64-object batches. The [Reasoning builder](../tools/build14.sh) defaults to two workers and 32-object batches, checks for 96 GiB of free disk by default and links shards separately. The free-space check is a build safeguard. It says nothing about installation size.
+The [Foundation build](../benchmarks/3gb_compilation.txt) took 776 seconds with two workers and 32-object batches while Reasoning also compiled. The [Reasoning record](../benchmarks/family_perf_14gb_all.txt) combines a 120-second timeout with 3,179 seconds after resumption. The [Expert builder](../tools/build32.sh) defaults to two workers and batches of 32. Its [successful invocation](../benchmarks32/full_results.txt) took 7,470 seconds, or 2 h 4 min 30 s. A later 20-second pass reused the completed catalog.
 
-The [776-second Foundation build](../benchmarks/3gb_compilation.txt) used two workers and 32-object batches under concurrent load. The [Reasoning record](../benchmarks/family_perf_14gb.txt) combines a 120-second timeout with a 3,179-second resumed build. A controlled comparison would need uninterrupted clean builds on an otherwise idle machine with matching settings. These records cannot establish a compilation-time exponent.
+Building more modules creates more translation units. Varying **R** changes the size of each compiler job. Concurrent load, resumed work and different link layouts prevent a controlled estimate of a build-time exponent from these records.
 
 ## 5 · Capability
 
-The four additional passes in the [ten-case suite](../benchmarks/FAMILY.md) correspond to a factorial snippet, two reasoning rules and recall of a name. They come from the [handwritten engine](../src14/engine.cpp). The generated code supplies the numeric trace. Enlarging that catalog alone cannot teach the engine another syllogism.
+The [32 public cases](../benchmarks/evaluation/README.md) isolate ten additional passes over Reasoning. Expert checks the unit after the first quantity, preserves the supplied subject and parses a single relation with unfamiliar nouns. All three generations already answered four stored facts correctly. The [15 release checks](../benchmarks/FAMILY32.md) include a lookup for Italy that only Expert answered correctly.
 
-The [32-case evaluation](../benchmarks/evaluation/README.md) separates arithmetic from applying a rule under changed wording. Reasoning calculated all four distances correctly when the first quantity was a distance. It missed all four when time came first. Replacing Tom with another subject in the stock syllogism changed none of the three conclusions. These cases test the limits of specific rules. No increase in source size can be credited with reasoning transfer from these results.
-
-A useful next experiment would hold the engine, compiler, seed and shard layout fixed, vary **M** and **R** independently and measure repeated, sequential and random access separately. With just two releases and several changes at once, the results cannot predict accuracy or throughput for IfElse-32GB and IfElse-70GB. Both remain planned.
+These changes live in the [text engine](../src32/expert.cpp). Its compact build can answer the same word problems with the catalog disabled. Increasing **M** alone changes the numeric trace and leaves the answer text alone. None of these measurements supports an intelligence score or a performance forecast for [Frontier](ROADMAP.md).

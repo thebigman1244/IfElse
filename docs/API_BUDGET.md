@@ -1,6 +1,6 @@
 # API budget guard
 
-Neither model uses this tool. The generator, tests and runtime work offline. This optional utility tracks reservations for clients that explicitly call it. The [Reasoning ledger](../benchmarks14/api_ledger.txt) contains no reservations.
+All three models run independently of this tool. The generator, tests and runtime work offline. This optional utility tracks reservations for clients that explicitly call it. The [Reasoning](../benchmarks14/api_ledger.txt) and [Expert](../benchmarks32/api_ledger.txt) ledgers contain no reservations.
 
 ## Configuration
 

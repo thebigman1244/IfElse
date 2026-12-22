@@ -1,8 +1,8 @@
 # Release verification
 
-[Foundation release](https://github.com/thebigman1244/IfElse/releases/tag/v1.0.0) · [Reasoning release](RELEASE14.md) · [Installation](INSTALL.md)
+[Foundation release](https://github.com/thebigman1244/IfElse/releases/tag/v1.0.0) · [Reasoning release](RELEASE14.md) · [Expert release](RELEASE32.md) · [Installation](INSTALL.md)
 
-The repository keeps Foundation source in Git and distributes Reasoning source as release assets. The annotated tags identify the code for each build. The installation guides and release descriptions can change independently of the original archives.
+The repository keeps Foundation source in Git and distributes Reasoning and Expert source as release assets. The annotated tags identify the code for each build. The installation guides and release descriptions can change independently of the original archives.
 
 ## Foundation
 

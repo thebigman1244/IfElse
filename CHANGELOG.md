@@ -1,11 +1,19 @@
 # Changelog
 
-## Repository updates since v2.0.0
+## Since v3.0.0
+
+- Repeated the [32-case evaluation](benchmarks/evaluation/README.md), [command order test](benchmarks/evaluation/LOCALITY.md) and [release comparison](benchmarks/FAMILY32.md) on the three full launchers. The benchmark runner now accepts a separate output directory.
+- Updated the model cards, diagrams and [scaling analysis](docs/SCALING.md). Offline installation now checks only the additional space needed to extract the model.
+
+## [v3.0.0 · IfElse-32GB](RELEASE_NOTES_v3.0.0.md) · 2026-12-22
+
+Expert added 6,352 modules in 16 shards, time-first word problems, single-premise rules, more fact lookups, debugging prompts and keyed session recall. The release ships 27 macOS parts and 35 source parts. The installer accepts `expert`, `32gb` and `IfElse-32GB`.
+
+## Between v2.0.0 and v3.0.0
 
 - Renamed the repository to IfElse. The model names, release archives and tags are unchanged.
 - Added [32 behavioral cases](benchmarks/evaluation/README.md), [ten rounds of command order measurements](benchmarks/evaluation/LOCALITY.md) and machine-readable results.
 - Added `foundation`, `reasoning` and `--list` to the installer. Both numeric selectors still work.
-
 - Added a [verified macOS installer](install.sh) for both published binaries and a [sparse checkout](docs/INSTALL.md#compact-build) for compact builds.
 - Changed both packagers to refuse an existing output directory so reruns preserve earlier builds.
 - Published a shared [leaderboard](benchmarks/README.md), [scaling analysis](docs/SCALING.md), [dispatch walkthrough](ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md).

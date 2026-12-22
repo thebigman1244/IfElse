@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 337" width="1160" height="337" role="img"><title>Throughput on repeated greetings and peak resident memory during the full sweep</title><rect width="1160" height="337" fill="#f5f3eb"/>
+<text x="36" y="48" font-family="Menlo,Consolas,monospace" font-size="18" fill="#456062" font-weight="500" letter-spacing="1" text-anchor="start">04   /   RUNTIME</text>
+<text x="1124" y="48" font-family="Menlo,Consolas,monospace" font-size="18" fill="#456062" font-weight="500" letter-spacing="0" text-anchor="end">macOS ARM64   /   shared run</text>
+<path d="M36 70H1124" fill="none" stroke="#c3cbc5" stroke-width="1.5"/>
+<text x="233" y="116" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="22" fill="#456062" font-weight="500" letter-spacing="0" text-anchor="start">Warm replies / s</text>
+<text x="704" y="116" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="22" fill="#456062" font-weight="500" letter-spacing="0" text-anchor="start">Peak RSS / GiB</text>
+<text x="36" y="171" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="24" fill="#121c21" font-weight="600" letter-spacing="0" text-anchor="start">Foundation</text>
+<rect x="233" y="147" width="295" height="30" fill="#dfe4db"/>
+<rect x="233" y="147" width="278.97" height="30" fill="#121c21"/>
+<text x="615" y="170" font-family="Menlo,Consolas,monospace" font-size="21" fill="#121c21" font-weight="500" letter-spacing="0" text-anchor="end">32,153</text>
+<rect x="704" y="147" width="295" height="30" fill="#dfe4db"/>
+<rect x="704" y="147" width="277.3" height="30" fill="#121c21"/>
+<text x="1086" y="170" font-family="Menlo,Consolas,monospace" font-size="21" fill="#121c21" font-weight="500" letter-spacing="0" text-anchor="end">3.29</text>
+<text x="36" y="232" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="24" fill="#121c21" font-weight="600" letter-spacing="0" text-anchor="start">Reasoning</text>
+<rect x="233" y="208" width="295" height="30" fill="#dfe4db"/>
+<rect x="233" y="208" width="59.52" height="30" fill="#121c21"/>
+<text x="615" y="231" font-family="Menlo,Consolas,monospace" font-size="21" fill="#121c21" font-weight="500" letter-spacing="0" text-anchor="end">6,860</text>
+<rect x="704" y="208" width="295" height="30" fill="#dfe4db"/>
+<rect x="704" y="208" width="161.83" height="30" fill="#121c21"/>
+<text x="1086" y="231" font-family="Menlo,Consolas,monospace" font-size="21" fill="#121c21" font-weight="500" letter-spacing="0" text-anchor="end">1.92</text>
+<text x="36" y="293" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="24" fill="#121c21" font-weight="600" letter-spacing="0" text-anchor="start">Expert</text>
+<rect x="233" y="269" width="295" height="30" fill="#dfe4db"/>
+<rect x="233" y="269" width="101.87" height="30" fill="#ff6036"/>
+<text x="615" y="292" font-family="Menlo,Consolas,monospace" font-size="21" fill="#121c21" font-weight="500" letter-spacing="0" text-anchor="end">11,741</text>
+<rect x="704" y="269" width="295" height="30" fill="#dfe4db"/>
+<rect x="704" y="269" width="184.59" height="30" fill="#ff6036"/>
+<text x="1086" y="292" font-family="Menlo,Consolas,monospace" font-size="21" fill="#121c21" font-weight="500" letter-spacing="0" text-anchor="end">2.19</text>
+</svg>

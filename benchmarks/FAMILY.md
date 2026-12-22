@@ -1,4 +1,6 @@
-# Family benchmark protocol
+# Original two-generation protocol
+
+For the current three-model comparison, see the [15-case protocol](FAMILY32.md).
 
 [Leaderboard](README.md) · [Runner](../tools/benchmark_family.sh) · [Recorded output](family_results.txt)
 

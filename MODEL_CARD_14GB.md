@@ -31,15 +31,15 @@ $ ./ifelse-14gb --catalog 2778 42
 module=2778 value=42 result=8095032558978075291
 ```
 
-The [source audit](benchmarks14/source_audit.txt) found 22,765,568 unique rule bodies. The [full test](benchmarks14/full_test_results.txt) recorded checksum `14422299745491494156` across all 2,779 modules. The [shared run](benchmarks/family_results.txt) measured 9,382.26 warm replies/s for repeated `hello` and approximately 1.92 GiB peak resident memory during the separate all-module test.
+The [source audit](benchmarks14/source_audit.txt) found 22,765,568 unique rule bodies. The [full test](benchmarks14/full_test_results.txt) recorded checksum `14422299745491494156` across all 2,779 modules. The [three-model run](benchmarks/family_results_all.txt) measured 6,859.97 warm replies/s for repeated `hello` and approximately 1.92 GiB peak resident memory during the separate all-module test.
 
-Reasoning passed **10 of 10** [family checks](benchmarks/FAMILY.md). The four additional passes over [Foundation](MODEL_CARD.md) correspond to two reasoning examples, a factorial snippet and one name-recall exchange. The suite contains no held-out test of generalization.
+Reasoning passed **8 of 15** [current release checks](benchmarks/FAMILY32.md) and **10 of 10** original [family checks](benchmarks/FAMILY.md). The four additional original passes over [Foundation](MODEL_CARD.md) correspond to two reasoning examples, a factorial snippet and one name-recall exchange. The suite contains no held-out test of generalization.
 
 ## Behavioral evaluation
 
 In the [32-case run](benchmarks/evaluation/README.md), Reasoning matched the four stored facts, six arithmetic results and three parser errors. It passed all four memory sessions. It solved four of four rate problems with distance first and zero of four with time first. It repeated the stored conclusion about Tom for three different subjects and failed all three new relations.
 
-In the [command order test](benchmarks/evaluation/LOCALITY.md), alternating requests between modules 0 and 2,778 caused 127 shard switches. The median 128-command session took 85.79 ms, compared with 16.33 ms for grouped requests.
+In the [command order test](benchmarks/evaluation/LOCALITY.md), alternating requests between modules 0 and 2,778 caused 127 shard switches. The median 128-command session took 78.91 ms, compared with 15.16 ms for grouped requests.
 
 ## Limits and appropriate use
 

@@ -51,11 +51,19 @@ class ScoringTests(unittest.TestCase):
         with self.assertRaises(subprocess.TimeoutExpired):
             invoke(sys.executable, "-c", "import time; time.sleep(2)", timeout=0.01)
 
-    def test_published_run(self):
-        report = json.loads(Path(__file__).with_name("results.json").read_text())
+    def test_published_runs(self):
+        folder = Path(__file__).parent
+        original = json.loads((folder / "results.json").read_text())
+        current = json.loads((folder / "results-v3.json").read_text())
+        self.check_report(original, 2)
+        self.check_report(current, 3)
+        self.assertEqual(current["models"][:2], original["models"])
+        self.assertTrue(current["models"][2]["version"].startswith("IfElse-32GB "))
+
+    def check_report(self, report, model_count):
         self.assertEqual(report["protocol"], 1)
         self.assertEqual([c.__dict__ for c in self.suite], report["cases"])
-        self.assertEqual(len(report["models"]), 2)
+        self.assertEqual(len(report["models"]), model_count)
         for model in report["models"]:
             self.assertEqual(len(model["outcomes"]), len(self.suite))
             counts = {}
@@ -88,14 +96,24 @@ class LocalityTests(unittest.TestCase):
                     locality.measure(None, [("a", "expected")])
 
     def test_recorded_medians_and_binaries(self):
+        for suffix in ("", "-v3"):
+            with self.subTest(suffix=suffix):
+                self.check_sessions(suffix)
+
+    def check_sessions(self, suffix):
         folder = Path(__file__).parent
-        data = json.loads((folder / "locality.json").read_text())
-        behavior = json.loads((folder / "results.json").read_text())
+        data = json.loads((folder / f"locality{suffix}.json").read_text())
+        behavior = json.loads((folder / f"results{suffix}.json").read_text())
         self.assertEqual(data["calls_per_session"], 2 * locality.PAIRS)
         self.assertEqual(data["rounds"], locality.ROUNDS)
         self.assertEqual([m["launcher_sha256"] for m in data["models"]],
                          [m["launcher_sha256"] for m in behavior["models"]])
-        for model in data["models"]:
+        for model, record in zip(data["models"], behavior["models"]):
+            self.assertEqual(model["version"], record["version"])
+            first, last = model["endpoints"]
+            self.assertRegex(first, r"^module=0 value=42 result=[0-9]+$")
+            self.assertRegex(last, f"^module={record['catalog_modules'] - 1} value=42 result=[0-9]+$")
+            self.assertEqual(set(model["sessions"]), {"grouped", "alternating"})
             for session in model["sessions"].values():
                 samples = session["elapsed_ns"]
                 self.assertEqual(len(samples), locality.ROUNDS)

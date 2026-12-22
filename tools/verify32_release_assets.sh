@@ -1,14 +1,14 @@
 #!/bin/sh
 set -eu
+export LC_ALL=C
 
 if [ "$#" -ne 1 ]; then
     echo "usage: tools/verify32_release_assets.sh DOWNLOADED_ASSET_DIRECTORY" >&2
     exit 2
 fi
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-cd "$root"
 dir=$1
 test -d "$dir" || { echo "asset directory missing" >&2; exit 1; }
+dir=$(CDPATH='' cd -- "$dir" && pwd -P)
 cd "$dir"
 name=ifelse-32gb-v3.0.0-macos-arm64
 source_name=ifelse-32gb-v3.0.0-source
@@ -35,16 +35,23 @@ tar -xzf "$work/$name.tar.gz" -C "$work/extracted"
 launcher="$work/extracted/$name/ifelse-32gb"
 test -x "$launcher"
 export IFELSE_CATALOG_PATH="$work/extracted/$name"
+(cd "$IFELSE_CATALOG_PATH" && shasum -a 256 -c SHA256SUMS >/dev/null)
 "$launcher" --stats | grep -q 'model=IfElse-32GB'
-"$launcher" --catalog 0 42 | grep -q 'module=0 value=42 result='
-awk '/^[0-9][0-9] [0-9]+ [0-9]+$/ {print $2}' "$work/extracted/$name/SOURCE_MANIFEST.txt" > "$work/shard-offsets.list"
-while read -r module; do
-    test -n "$module" || continue
-    "$launcher" --catalog "$module" 42 | grep -q "module=$module value=42 result=" || {
-        echo "shard known-answer failure at module $module" >&2
+# A missing shard can still produce a successful response with result=0.
+# Check the released layout independently of the packaged manifest.
+shard=0
+while [ "$shard" -lt 16 ]; do
+    tag=$(printf '%02d' "$shard")
+    module=$((shard * 397))
+    grep -qx "$tag $module 397" "$IFELSE_CATALOG_PATH/SOURCE_MANIFEST.txt"
+    test -s "$IFELSE_CATALOG_PATH/libifelse32_shard_$tag.dylib"
+    result=$("$launcher" --catalog "$module" 42)
+    echo "$result" | grep -Eq "^module=$module value=42 result=[1-9][0-9]*$" || {
+        echo "shard dispatch failed at module $module" >&2
         exit 1
     }
-done < "$work/shard-offsets.list"
+    shard=$((shard + 1))
+done
 if [ -n "${IFELSE32_SELFTEST:-}" ]; then
     "$IFELSE32_SELFTEST"
 fi

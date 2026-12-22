@@ -19,18 +19,21 @@ case "$1" in
         bin=ifelse-3gb
         version=v1.0.0
         space=6
+        offline_space=4
         expected=02dea22bbd8eb2ba6772dc5bc7997b750209a3866578db7faa1b4cd0580b53a7
         ;;
     reasoning|14gb|IfElse-14GB)
         bin=ifelse-14gb
         version=v2.0.0
         space=24
+        offline_space=17
         expected=35937748cf8a487fb8ff0b99f3395313886d60fc74f8467f19e3073632a9e0e0
         ;;
     expert|32gb|IfElse-32GB)
         bin=ifelse-32gb
         version=v3.0.0
         space=56
+        offline_space=37
         expected=5526bedc9f46076e405ee276c63bcb250cd27e3d5665fc618b9f2eecbf8475c4
         ;;
     *) die "$usage" ;;
@@ -44,6 +47,10 @@ for cmd in uname df awk mktemp curl shasum cat tar mv rm; do
 done
 [[ $(uname -s) == Darwin && $(uname -m) == arm64 ]] ||
     die "Prebuilt releases require a native Apple silicon macOS terminal."
+# Existing parts stream directly into tar. Only the installed files need space.
+if [[ $# == 2 ]]; then
+    space=$offline_space
+fi
 available=$(df -kP . | awk 'NR==2 {print $4}')
 [[ $available =~ ^[0-9]+$ && $available -ge $((space * 1048576)) ]] ||
     die "Allow $space GiB free in the destination."
@@ -73,7 +80,7 @@ elif [[ $bin == ifelse-14gb ]]; then
         fetch "$archive.part_$part"
     done
 else
-    for part in aa ab ac ad ae af ag ah ai aj ak al am an ao ap aq ar as at au av aw ax ay az ba; do
+    for part in a{a..z} ba; do
         fetch "$archive.part_$part"
     done
 fi

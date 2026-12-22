@@ -1,7 +1,18 @@
 #!/bin/sh
 set -eu
 
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+if [ "$#" -gt 1 ]; then
+    echo "usage: tools/benchmark_family_all.sh [new-results-directory]" >&2
+    exit 2
+fi
+if [ "$#" -eq 1 ]; then
+    mkdir -- "$1"
+    results=$(CDPATH='' cd -- "$1" && pwd -P)
+else
+    results=benchmarks
+fi
+unset IFELSE_CATALOG_PATH
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
 
 accuracy_for()
@@ -118,9 +129,9 @@ for required in build/ifelse-full build/family_startup build/family_bench3 build
     test -x "$required" || { echo "missing benchmark executable: $required" >&2; exit 1; }
 done
 
-accuracy_for "$PWD/build/ifelse-full" IfElse-3GB benchmarks/family_accuracy_3gb_all.txt
-accuracy_for "$PWD/build14/ifelse-14gb" IfElse-14GB benchmarks/family_accuracy_14gb_all.txt
-accuracy_for "$PWD/build32/ifelse-32gb" IfElse-32GB benchmarks/family_accuracy_32gb_all.txt
+accuracy_for "$PWD/build/ifelse-full" IfElse-3GB "$results/family_accuracy_3gb_all.txt"
+accuracy_for "$PWD/build14/ifelse-14gb" IfElse-14GB "$results/family_accuracy_14gb_all.txt"
+accuracy_for "$PWD/build32/ifelse-32gb" IfElse-32GB "$results/family_accuracy_32gb_all.txt"
 
 (
     export IFELSE_CATALOG_PATH="$PWD/$library3"
@@ -133,7 +144,7 @@ accuracy_for "$PWD/build32/ifelse-32gb" IfElse-32GB benchmarks/family_accuracy_3
         build/family_startup build/ifelse-full
         build/family_bench3
         build/full_catalog_selftest
-    } > benchmarks/family_perf_3gb_all.txt
+    } > "$results/family_perf_3gb_all.txt"
 )
 
 (
@@ -148,7 +159,7 @@ accuracy_for "$PWD/build32/ifelse-32gb" IfElse-32GB benchmarks/family_accuracy_3
         build14/family_startup build14/ifelse-14gb
         build14/family_bench14
         build14/full_catalog_selftest14
-    } > benchmarks/family_perf_14gb_all.txt
+    } > "$results/family_perf_14gb_all.txt"
 )
 
 (
@@ -163,12 +174,12 @@ accuracy_for "$PWD/build32/ifelse-32gb" IfElse-32GB benchmarks/family_accuracy_3
         build32/family_startup32 build32/ifelse-32gb
         build32/family_bench32
         build32/full_catalog_selftest32
-    } > benchmarks/family_perf_32gb_all.txt
+    } > "$results/family_perf_32gb_all.txt"
 )
 
 {
-    cat benchmarks/family_accuracy_3gb_all.txt benchmarks/family_perf_3gb_all.txt
-    cat benchmarks/family_accuracy_14gb_all.txt benchmarks/family_perf_14gb_all.txt
-    cat benchmarks/family_accuracy_32gb_all.txt benchmarks/family_perf_32gb_all.txt
-} > benchmarks/family_results_all.txt
-cat benchmarks/family_results_all.txt
+    cat "$results/family_accuracy_3gb_all.txt" "$results/family_perf_3gb_all.txt"
+    cat "$results/family_accuracy_14gb_all.txt" "$results/family_perf_14gb_all.txt"
+    cat "$results/family_accuracy_32gb_all.txt" "$results/family_perf_32gb_all.txt"
+} > "$results/family_results_all.txt"
+cat "$results/family_results_all.txt"
