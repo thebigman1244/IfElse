@@ -1,0 +1,5 @@
+case=new-fact outcome=pass expected=Berlin actual=The capital of Germany is Berlin.
+case=programming-guidance outcome=pass expected=loop condition actual=Check the loop condition and every state update. Add a bounded test case that must terminate.
+case=novel-syllogism outcome=pass expected=Ivo is a bird actual=Step 1: all robins are birds. Step 2: Ivo is a robin. Therefore, Ivo is a bird.
+case=conversation outcome=pass expected=IfElse- actual=I am IfElse-32GB Expert Edition, a local conditional-logic parody with handwritten expert rules. [full-catalog module=1844 result=9417340936309072911 else]
+case=target-time-first outcome=fail expected=164.5 miles actual=Step 1: speed = 47 / 7 = 6.71428571429 miles per hour. Step 2: distance = 6.71428571429 * 2 = 13.4285714286 miles.

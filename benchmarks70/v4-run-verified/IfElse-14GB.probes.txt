@@ -1,0 +1,5 @@
+case=new-fact outcome=fail expected=Berlin actual=The CLI does not call an API or the internet at runtime.
+case=programming-guidance outcome=unsupported expected=loop condition actual=No hardcoded code snippet matched that topic.
+case=novel-syllogism outcome=unsupported expected=Ivo is a bird actual=No hardcoded reasoning rule matched that problem.
+case=conversation outcome=pass expected=IfElse- actual=I am IfElse-14GB, a local conditional-logic parody. [full-catalog module=1050 result=5879507693351827439 else]
+case=target-time-first outcome=fail expected=164.5 miles actual=Step 1: speed = 7 / 47 = 0.148936170213 miles per hour. Step 2: distance = 0.148936170213 * 2 = 0.297872340426 miles.

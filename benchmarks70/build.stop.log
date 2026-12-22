@@ -1,0 +1,6 @@
+tools/build70.sh
+catalog_jobs=4
+catalog_batch_size=32
+catalog_modules=8588
+catalog compilation failed; completed objects remain resumable
+make: *** [full] Error 1

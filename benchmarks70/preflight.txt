@@ -1,0 +1,6 @@
+target_source_bytes=70000000000
+estimated_additional_peak_bytes=280000000000
+retained_project_bytes=61168713728
+free_before_kib=368669416
+required_with_20gib_reserve_kib=294409020
+preflight=pass

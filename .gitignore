@@ -1,11 +1,14 @@
 build/
 build14/
 build32/
+build70/
 dist/
 dist14/
 dist32/
+dist70/
 generated14/
 generated32/
+generated70/
 .ifelse_api_ledger
 .DS_Store
 *.o

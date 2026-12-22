@@ -1,0 +1,6 @@
+catalog_modules=8588
+catalog_shards=64
+source_bytes=70002325252
+compiled_library_bytes=72889399840
+build_elapsed_seconds=6128
+build_reused=0

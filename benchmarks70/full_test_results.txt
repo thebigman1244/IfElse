@@ -1,0 +1,4 @@
+known_answers=ok modules=8588 first=16070563979273024272 last=14760324720400994514
+tests=ok
+full_catalog_selftest=ok modules=8588 checksum=12643193137440655741 max_rss_kib=1.11182e+06 chat_catalog_integration=ok
+full_tests=ok

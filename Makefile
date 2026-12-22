@@ -10,7 +10,7 @@ BUILD := build
 CORE_OBJECTS := $(BUILD)/main.o $(BUILD)/engine.o $(BUILD)/calculator.o $(BUILD)/knowledge_catalog.o $(BUILD)/c_bridge.o
 COMPACT_OBJECTS := $(CORE_OBJECTS) $(BUILD)/catalog_stub.o
 
-.PHONY: all compact test test-full full run-full catalog generate generate-smoke generate-knowledge verify bench bench-full package clean clean-catalog full14 test-full14 bench-full14 generate14 verify14 manifest14 api-status14 package14 full32 test32 test-full32 bench-full32 generate32 verify32 manifest32 api-status32 package32 clean32
+.PHONY: all compact test test-full full run-full catalog generate generate-smoke generate-knowledge verify bench bench-full package clean clean-catalog full14 test-full14 bench-full14 generate14 verify14 manifest14 api-status14 package14 full32 test32 test-full32 bench-full32 generate32 verify32 manifest32 api-status32 package32 clean32 full70 test70 test-full70 bench-full70 generate70 verify70 manifest70 api-status70 package70 clean70
 
 all: compact $(BUILD)/api_budget
 
@@ -162,3 +162,33 @@ package32:
 
 clean32:
 	rm -rf build32 dist32
+
+full70:
+	$(MAKE) -f Makefile70 full
+
+test70:
+	$(MAKE) -f Makefile70 test
+
+test-full70:
+	$(MAKE) -f Makefile70 test-full
+
+bench-full70:
+	$(MAKE) -f Makefile70 bench-full
+
+generate70:
+	$(MAKE) -f Makefile70 generate70
+
+verify70:
+	$(MAKE) -f Makefile70 verify
+
+manifest70:
+	$(MAKE) -f Makefile70 manifest70
+
+api-status70:
+	$(MAKE) -f Makefile70 api-status70
+
+package70:
+	$(MAKE) -f Makefile70 package
+
+clean70:
+	rm -rf build70 dist70

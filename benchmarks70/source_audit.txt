@@ -1,0 +1,9 @@
+module_files=8588
+module_bytes=70002325252
+minimum_bytes=70000000000
+rule_bodies=70352896
+unique_rule_bodies=70352896
+duplicate_rule_bodies=0
+comment_or_blank_padding=none
+source_size_ok=true
+shard_manifest=ok

@@ -2,6 +2,7 @@
 
 ## Since v3.0.0
 
+- Added the IfElse-70GB Frontier generator, 64-shard lazy catalog, keyword/catalog router, expanded fact and programming tables, target-aware rate reasoning, unit conversion, irregular-plural syllogisms and context clearing. The four-generation protocol and measurements live in `benchmarks70/`.
 - Repeated the [32-case evaluation](benchmarks/evaluation/README.md), [command order test](benchmarks/evaluation/LOCALITY.md) and [release comparison](benchmarks/FAMILY32.md) on the three full launchers. The benchmark runner now accepts a separate output directory.
 - Updated the model cards, diagrams and [scaling analysis](docs/SCALING.md). Offline installation now checks only the additional space needed to extract the model.
 

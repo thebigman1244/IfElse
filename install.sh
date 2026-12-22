@@ -5,16 +5,127 @@ umask 077
 export LC_ALL=C
 
 die() { printf 'IfElse: %s\n' "$*" >&2; exit 1; }
+frontier_install() {
+    local selector=$1 mode bin archive_name space offline_space base
+    local assets_dir=${2:-} work assets archive_path checksum_path expected digest stage name
+    local available modules first last actual
+    case "$selector" in
+        frontier-compact|70gb-compact|IfElse-70GB-compact)
+            mode=compact
+            bin=ifelse-70gb
+            archive_name=ifelse-70gb-v4.0.0-macos-arm64-compact.tar.gz
+            space=2
+            offline_space=1
+            ;;
+        frontier|70gb|IfElse-70GB)
+            mode=source
+            bin=ifelse-70gb
+            archive_name=ifelse-70gb-v4.0.0-source-generator.tar.gz
+            space=300
+            offline_space=300
+            ;;
+        *) die "$usage" ;;
+    esac
+    base=https://github.com/thebigman1244/IfElse/releases/download/v4.0.0
+    [[ ! -e $bin && ! -L $bin ]] || die "$bin already exists. Choose another working directory."
+    for cmd in uname df awk mktemp curl shasum cat tar mv rm grep; do
+        command -v "$cmd" >/dev/null || die "Missing command: $cmd"
+    done
+    if [[ $mode == source ]]; then
+        for cmd in make c++ cc ln; do
+            command -v "$cmd" >/dev/null || die "Missing command for Frontier source build: $cmd"
+        done
+    fi
+    [[ $(uname -s) == Darwin && $(uname -m) == arm64 ]] ||
+        die "IfElse-70GB requires a native Apple silicon macOS terminal."
+    if [[ $# -ge 2 ]]; then
+        space=$offline_space
+    fi
+    available=$(df -kP . | awk 'NR==2 {print $4}')
+    [[ $available =~ ^[0-9]+$ && $available -ge $((space * 1048576)) ]] ||
+        die "Allow $space GiB free in the destination."
+    work=$(mktemp -d "./.ifelse-install.XXXXXXXX")
+    trap "rm -rf -- \"$work\"" EXIT
+    trap 'exit 130' HUP INT TERM
+    assets=$work
+    if [[ $# -ge 2 ]]; then
+        assets=$(CDPATH='' cd -- "$2" && pwd -P) || die "Cannot open asset directory."
+    fi
+    if [[ $assets == "$work" ]]; then
+        printf 'Downloading %s\n' "$archive_name" >&2
+        curl -q --proto '=https' -fL --retry 3 --connect-timeout 30 -# \
+            -o "$work/$archive_name" "$base/$archive_name"
+        curl -q --proto '=https' -fL --retry 3 --connect-timeout 30 -# \
+            -o "$work/ARCHIVE_SHA256SUMS" "$base/ARCHIVE_SHA256SUMS"
+        archive_path=$work/$archive_name
+        checksum_path=$work/ARCHIVE_SHA256SUMS
+    else
+        archive_path=$assets/$archive_name
+        checksum_path=$assets/ARCHIVE_SHA256SUMS
+    fi
+    [[ -f $archive_path && -f $checksum_path ]] || die "Missing Frontier release assets."
+    expected=$(awk -v name="$archive_name" '$2 == name {print $1}' "$checksum_path")
+    [[ -n $expected ]] || die "Archive checksum is missing from ARCHIVE_SHA256SUMS."
+    digest=$(shasum -a 256 "$archive_path")
+    [[ ${digest%% *} == "$expected" ]] || die "Archive checksum mismatch."
+    cat "$archive_path" | tar -xzf - -C "$work"
+    stage=$work/${archive_name%.tar.gz}
+    [[ -d $stage ]] || die "Frontier archive has an unexpected layout."
+    if [[ $mode == compact ]]; then
+        (
+            cd "$stage"
+            shasum -a 256 -c SHA256SUMS
+            ./ifelse-70gb --version | grep -q 'IfElse-70GB 4.0.0'
+            test "$(./ifelse-70gb --calc '(8+4)*2')" = 24
+        )
+    else
+        (
+            cd "$stage"
+            shasum -a 256 -c SHA256SUMS
+            make -f Makefile70 build70/generate
+            tools/generate70.sh
+            IFELSE_BUILD_JOBS=${IFELSE_BUILD_JOBS:-2} \
+            IFELSE_CATALOG_BATCH_SIZE=${IFELSE_CATALOG_BATCH_SIZE:-32} \
+                make -f Makefile70 full
+            ln build70/ifelse-70gb ifelse-70gb
+            ln -s build70/shards shards
+            modules=$(awk -F= '/^catalog_modules=/{print $2; exit}' build70/build_results.txt)
+            first=$(awk -F= '/^first=/{print $2; exit}' build70/known_answers.txt)
+            last=$(awk -F= '/^last=/{print $2; exit}' build70/known_answers.txt)
+            actual=$(./ifelse-70gb --catalog 0 42)
+            [[ $actual == "module=0 value=42 result=$first" ]] || die "Frontier module 0 failed."
+            actual=$(./ifelse-70gb --catalog "$((modules - 1))" 42)
+            [[ $actual == "module=$((modules - 1)) value=42 result=$last" ]] || die "Frontier last module failed."
+        )
+    fi
+    [[ ! -e $bin && ! -L $bin ]] || die "$bin appeared during installation."
+    mv "$stage" "./$bin"
+    if [[ $mode == compact ]]; then
+        printf 'Installed compact Frontier. Run ./%s/ifelse-70gb\n' "$bin"
+        printf 'The complete catalog requires the frontier source selector.\n'
+    else
+        printf 'Installed complete Frontier source build. Run ./%s/ifelse-70gb\n' "$bin"
+    fi
+}
+
 usage='Usage: bash ifelse-install.sh MODEL [directory-with-downloaded-assets]
   foundation  (3gb)    v1.0.0    1.35 GB download     6 GiB online  /   4 GiB offline
   reasoning   (14gb)   v2.0.0    6.30 GB download    24 GiB online  /  17 GiB offline
   expert      (32gb)   v3.0.0   14.40 GB download    56 GiB online  /  37 GiB offline
+  frontier    (70gb)   v4.0.0    local source build  300 GiB online  / 300 GiB offline
+  frontier-compact     v4.0.0    compact archive      2 GiB online  /  1 GiB offline
 Space is additional free disk in the destination.'
 if [[ $# == 1 && ( $1 == --help || $1 == --list ) ]]; then
     printf '%s\n' "$usage"
     exit 0
 fi
 [[ $# -ge 1 && $# -le 2 ]] || die "$usage"
+case "$1" in
+    frontier|70gb|IfElse-70GB|frontier-compact|70gb-compact|IfElse-70GB-compact)
+        frontier_install "$@"
+        exit 0
+        ;;
+esac
 case "$1" in
     foundation|3gb|IfElse-3GB)
         bin=ifelse-3gb

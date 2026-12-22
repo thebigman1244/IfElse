@@ -1,0 +1,183 @@
+model=IfElse-3GB
+launcher_binary_bytes=328328
+source_bytes=3000460098
+compiled_library_bytes=3559799376
+model=IfElse-3GB
+compilation_time_seconds=776
+build_jobs=2
+catalog_batch_size=32
+build_scope=fresh separate sandbox; original build artifacts preserved
+host_load=concurrent IfElse-14GB build was active
+startup_mode=launcher
+startup_runs=20
+startup_average_us=1222.75
+startup_min_us=1145.96
+startup_max_us=1299.04
+startup_mode=first_catalog_call
+startup_runs=3
+startup_average_us=1571.67
+startup_min_us=1495
+startup_max_us=1660.33
+response_latency_runs=10
+first_response_us=1639.5
+response_average_us=1563.7
+response_min_us=1525.62
+response_max_us=1639.5
+family_benchmark=ifelse-3gb
+catalog_modules=2382
+response_iterations=100
+response_elapsed_ms=3.00825
+responses_per_second=33241.9
+catalog_iterations=500
+catalog_elapsed_ms=8.82917
+catalog_calls_per_second=56630.5
+max_rss_kib=4768
+catalog_determinism=ok
+chat_catalog_integration=ok
+checksum=4604789862179870539
+case=new-fact outcome=fail expected=Berlin actual=The CLI does not call an API or the internet at runtime.
+case=programming-guidance outcome=fail expected=loop condition actual=A compiler translates source code into executable instructions. [full-catalog module=1144 result=13743156474955029695 else]
+case=novel-syllogism outcome=fail expected=Ivo is a bird actual=That input has been routed to a highly specific conditional dead end. [full-catalog module=1358 result=5885116130160489583 else]
+case=conversation outcome=pass expected=IfElse- actual=I am IfElse-3GB, a local conditional-logic parody with no neural network. [full-catalog module=1854 result=2580892305259337052 if]
+case=target-time-first outcome=fail expected=164.5 miles actual=If you say so. Else, I have no further information. [full-catalog module=1068 result=8614780940901737938 if]
+model=IfElse-14GB
+launcher_binary_bytes=365528
+source_bytes=14001155021
+compiled_library_bytes=16611473584
+build_invocation_scope=resumed_after_initial_timeout
+build_invocation_elapsed_seconds=3179
+build_invocation_start_epoch=1797897462
+build_invocation_end_epoch=1797900641
+initial_invocation_status=terminated_by_harness_timeout
+initial_invocation_timeout_seconds=120
+observed_active_invocation_seconds=3299
+uninterrupted_full_build_time=unmeasured
+catalog_modules=2779
+source_bytes=14001155021
+compiled_library_bytes=16611473584
+build_elapsed_seconds=3179
+build_reused=0
+startup_mode=launcher
+startup_runs=20
+startup_average_us=1371.38
+startup_min_us=1290.08
+startup_max_us=1467.08
+startup_mode=first_catalog_call
+startup_runs=3
+startup_average_us=2194.56
+startup_min_us=2043.08
+startup_max_us=2496.88
+response_latency_runs=10
+first_response_us=2577.79
+response_average_us=2138.75
+response_min_us=2011.75
+response_max_us=2577.79
+family_benchmark=ifelse-14gb
+catalog_modules=2779
+response_iterations=100
+response_elapsed_ms=9.55867
+responses_per_second=10461.7
+catalog_iterations=500
+catalog_elapsed_ms=37.5905
+catalog_calls_per_second=13301.2
+max_rss_kib=7680
+catalog_determinism=ok
+chat_catalog_integration=ok
+checksum=6371644434548475923
+case=new-fact outcome=fail expected=Berlin actual=The CLI does not call an API or the internet at runtime.
+case=programming-guidance outcome=unsupported expected=loop condition actual=No hardcoded code snippet matched that topic.
+case=novel-syllogism outcome=unsupported expected=Ivo is a bird actual=No hardcoded reasoning rule matched that problem.
+case=conversation outcome=pass expected=IfElse- actual=I am IfElse-14GB, a local conditional-logic parody. [full-catalog module=1050 result=5879507693351827439 else]
+case=target-time-first outcome=fail expected=164.5 miles actual=Step 1: speed = 7 / 47 = 0.148936170213 miles per hour. Step 2: distance = 0.148936170213 * 2 = 0.297872340426 miles.
+model=IfElse-32GB
+launcher_binary_bytes=404776
+source_bytes=32002640048
+compiled_library_bytes=37969005664
+build_invocation_elapsed_seconds=7470
+build_invocation_start_epoch=1797909442
+build_invocation_end_epoch=1797916912
+timing_scope=successful_invocation_only
+catalog_modules=6352
+catalog_shards=16
+source_bytes=32002640048
+compiled_library_bytes=37969005664
+build_elapsed_seconds=7470
+build_reused=0
+startup_mode=launcher
+startup_runs=20
+startup_average_us=1422.75
+startup_min_us=1367.25
+startup_max_us=1532.54
+startup_mode=first_catalog_call
+startup_runs=3
+startup_average_us=2175.08
+startup_min_us=2032.67
+startup_max_us=2426.75
+response_latency_runs=10
+first_response_us=2490.71
+response_average_us=2090.44
+response_min_us=1938.04
+response_max_us=2490.71
+family_benchmark=ifelse-32gb
+catalog_modules=6352
+response_iterations=100
+response_elapsed_ms=7.83883
+responses_per_second=12757
+catalog_iterations=500
+catalog_elapsed_ms=37.514
+catalog_calls_per_second=13328.4
+max_rss_kib=7536
+catalog_determinism=ok
+chat_catalog_integration=ok
+checksum=305478430972436947
+case=new-fact outcome=pass expected=Berlin actual=The capital of Germany is Berlin.
+case=programming-guidance outcome=pass expected=loop condition actual=Check the loop condition and every state update. Add a bounded test case that must terminate.
+case=novel-syllogism outcome=pass expected=Ivo is a bird actual=Step 1: all robins are birds. Step 2: Ivo is a robin. Therefore, Ivo is a bird.
+case=conversation outcome=pass expected=IfElse- actual=I am IfElse-32GB Expert Edition, a local conditional-logic parody with handwritten expert rules. [full-catalog module=1844 result=9417340936309072911 else]
+case=target-time-first outcome=fail expected=164.5 miles actual=Step 1: speed = 47 / 7 = 6.71428571429 miles per hour. Step 2: distance = 6.71428571429 * 2 = 13.4285714286 miles.
+model=IfElse-70GB
+launcher_binary_bytes=441960
+source_bytes=70002325252
+compiled_library_bytes=72889399840
+build_invocation_elapsed_seconds=6128
+build_invocation_start_epoch=1797952385
+build_invocation_end_epoch=1797958513
+timing_scope=successful_invocation_only
+catalog_modules=8588
+catalog_shards=64
+source_bytes=70002325252
+compiled_library_bytes=72889399840
+build_elapsed_seconds=6128
+build_reused=0
+startup_mode=launcher
+startup_runs=20
+startup_average_us=1395.48
+startup_min_us=1334.21
+startup_max_us=1462.38
+startup_mode=first_catalog_call
+startup_runs=3
+startup_average_us=2413.94
+startup_min_us=2206.83
+startup_max_us=2789.46
+response_latency_runs=10
+first_response_us=2961.5
+response_average_us=2278.86
+response_min_us=2123.88
+response_max_us=2961.5
+family_benchmark=ifelse-70gb
+catalog_modules=8588
+response_iterations=100
+response_elapsed_ms=16.4295
+responses_per_second=6086.63
+catalog_iterations=500
+catalog_elapsed_ms=70.4308
+catalog_calls_per_second=7099.16
+max_rss_kib=9984
+catalog_determinism=ok
+chat_catalog_integration=ok
+checksum=16070563979273034272
+case=new-fact outcome=pass expected=Berlin actual=The capital of Germany is Berlin.
+case=programming-guidance outcome=pass expected=loop condition actual=Check the loop condition and every state update. Add a bounded test case that must terminate.
+case=novel-syllogism outcome=pass expected=Ivo is a bird actual=Step 1: all robins are birds. Step 2: Ivo is a robin. Therefore, Ivo is a bird.
+case=conversation outcome=pass expected=IfElse- actual=I am IfElse-70GB Frontier Edition, a local conditional-logic parody with handwritten expert rules. [full-catalog module=7400 result=5477135564812852792 if]
+case=target-time-first outcome=pass expected=164.5 miles actual=Step 1: speed = 47 / 2 = 23.5 miles per hour. Step 2: distance = 23.5 * 7 = 164.5 miles.

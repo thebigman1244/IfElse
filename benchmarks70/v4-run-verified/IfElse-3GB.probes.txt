@@ -1,0 +1,5 @@
+case=new-fact outcome=fail expected=Berlin actual=The CLI does not call an API or the internet at runtime.
+case=programming-guidance outcome=fail expected=loop condition actual=A compiler translates source code into executable instructions. [full-catalog module=1144 result=13743156474955029695 else]
+case=novel-syllogism outcome=fail expected=Ivo is a bird actual=That input has been routed to a highly specific conditional dead end. [full-catalog module=1358 result=5885116130160489583 else]
+case=conversation outcome=pass expected=IfElse- actual=I am IfElse-3GB, a local conditional-logic parody with no neural network. [full-catalog module=1854 result=2580892305259337052 if]
+case=target-time-first outcome=fail expected=164.5 miles actual=If you say so. Else, I have no further information. [full-catalog module=1068 result=8614780940901737938 if]

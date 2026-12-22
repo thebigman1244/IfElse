@@ -1,6 +1,10 @@
 #include "catalog_runtime.h"
 
-#ifdef IFELSE32
+#ifdef IFELSE70
+#include "ifelse70.h"
+namespace engine_namespace = ifelse70;
+#define IFELSE_FAMILY_NAME "ifelse-70gb"
+#elif defined(IFELSE32)
 #include "ifelse32.h"
 namespace engine_namespace = ifelse32;
 #define IFELSE_FAMILY_NAME "ifelse-32gb"

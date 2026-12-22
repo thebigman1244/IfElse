@@ -2,7 +2,7 @@
 
 [Installation](docs/INSTALL.md) · [Releases](https://github.com/thebigman1244/IfElse/releases) · [Architecture](ARCHITECTURE.md) · [Benchmarks](benchmarks/README.md) · [Scaling laws](docs/SCALING.md)
 
-**IfElse** is a family of open-source Large Conditional Models (LCMs). All three releases run offline on a CPU. Handwritten rules select the reply. A separate catalog of generated C++ computes the integer printed beside it.
+**IfElse** is a family of open-source Large Conditional Models (LCMs). The first three releases and the Frontier compact build run offline on a CPU. Handwritten rules select the reply. A separate catalog of generated C++ computes the integer printed beside it.
 
 The three releases contain **11,513 compiled modules** between them and no trained weights. The sizes in their names count decimal gigabytes of generated source.
 
@@ -13,7 +13,7 @@ The three releases contain **11,513 compiled modules** between them and no train
 | [IfElse-3GB](MODEL_CARD.md) | Foundation | [v1.0.0 · 1.35 GB](https://github.com/thebigman1244/IfElse/releases/tag/v1.0.0) |
 | [IfElse-14GB](MODEL_CARD_14GB.md) | Reasoning | [v2.0.0 · 6.30 GB](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) |
 | [IfElse-32GB](MODEL_CARD_32GB.md) | Expert | [v3.0.0 · 14.40 GB](https://github.com/thebigman1244/IfElse/releases/tag/v3.0.0) |
-| IfElse-70GB | Frontier | [Planned](docs/ROADMAP.md) |
+| [IfElse-70GB](MODEL_CARD_70GB.md) | Frontier | [Local build and compact archive](docs/BUILD70.md) |
 
 **Foundation** has a calculator, a fixed knowledge base and one shared library. **Reasoning** adds [word problems, C++ snippets and session memory](README_14GB.md). **Expert** can [use a premise you supply](README_32GB.md), read numbers written in words and recall values under keys you choose.
 
@@ -45,6 +45,14 @@ bash ifelse-install.sh reasoning
 ```sh
 bash ifelse-install.sh expert
 ./ifelse-32gb/ifelse-32gb
+```
+
+**IfElse-70GB** offers a compact text-only install and a complete local source build. The complete build needs approximately 300 GiB free and several hours.
+
+```sh
+bash ifelse-install.sh frontier-compact
+# or, for all 8,588 modules and 64 shards:
+bash ifelse-install.sh frontier
 ```
 
 The installer checks the archive and runs known-answer tests before moving the model into place. Type `/help` for commands or `/quit` to exit. To try just the text engine, use the [compact build](docs/INSTALL.md#compact-build). For existing downloads, see [offline installation](docs/INSTALL.md#manual-downloads-and-offline-installation).

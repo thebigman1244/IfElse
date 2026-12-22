@@ -1,0 +1,12 @@
+scope=project_ledger_only
+runtime_api_calls=0
+target_usd=0.500000
+hard_cap_usd=1.000000
+committed_usd=0.000000
+pending_estimated_usd=0.000000
+total_reserved_usd=0.000000
+budget_usd=1.000000
+target_usd=0.500000
+remaining_usd=1.000000
+records=0
+harness_venice_spend=not_observable_locally

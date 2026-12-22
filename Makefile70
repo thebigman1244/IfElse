@@ -1,0 +1,107 @@
+CXX ?= c++
+CC ?= cc
+LD ?= ld
+RUSTC ?= rustc
+export CXX CC LD
+
+BUILD := build70
+IFELSE70_CPPFLAGS := -Iinclude70 -Isrc70 -Isrc -Iinclude -Igenerated70/cpp
+CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -pedantic
+CFLAGS ?= -std=c11 -O2 -Wall -Wextra -pedantic
+
+IFELSE70_TARGET_BYTES ?= 70000000000
+IFELSE70_RULES ?= 8192
+IFELSE70_BRANCHES ?= 8
+IFELSE70_OPERATIONS ?= 1
+IFELSE70_SEED ?= 70000000000
+IFELSE70_SHARDS ?= 64
+IFELSE_API_BUDGET_USD ?= 1
+IFELSE_API_TARGET_USD ?= 0.5
+export IFELSE_API_BUDGET_USD IFELSE_API_TARGET_USD
+
+CORE_OBJECTS := $(BUILD)/main70.o $(BUILD)/engine70.o $(BUILD)/expert70.o $(BUILD)/router70.o $(BUILD)/calculator70.o $(BUILD)/knowledge70.o $(BUILD)/c_bridge70.o
+COMPACT_OBJECTS := $(CORE_OBJECTS) $(BUILD)/catalog_stub70.o
+
+.PHONY: all compact generate70 full test test-full bench-full verify manifest70 api-status70 package clean-build70
+
+all: compact
+
+compact: $(BUILD)/ifelse-70gb-compact $(BUILD)/api_budget
+
+$(BUILD):
+	mkdir -p $(BUILD)
+
+$(BUILD)/main70.o: src70/main.cpp include70/ifelse70.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE70_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/engine70.o: src70/engine.cpp include70/ifelse70.h src70/expert.h src70/router.h src/calculator.h src/knowledge_catalog.h src/catalog_runtime.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE70_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/router70.o: src70/router.cpp src70/router.h src/catalog_runtime.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE70_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/expert70.o: src70/expert.cpp src70/expert.h src/calculator.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE70_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/calculator70.o: src/calculator.cpp src/calculator.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE70_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/knowledge70.o: src/knowledge_catalog.cpp src/knowledge_catalog.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE70_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/c_bridge70.o: src/c_bridge.c | $(BUILD)
+	$(CC) $(CPPFLAGS) $(IFELSE70_CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/catalog_stub70.o: src/catalog_stub.cpp src/catalog_runtime.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE70_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/catalog_dynamic70.o: src70/catalog_dynamic.cpp src/catalog_runtime.h generated70/cpp/shards.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE70_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/ifelse-70gb-compact: $(COMPACT_OBJECTS)
+	$(CXX) $(CXXFLAGS) $(COMPACT_OBJECTS) -o $@
+
+$(BUILD)/api_budget: tools/api_budget.cpp | $(BUILD)
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+$(BUILD)/generate: tools/generate70.cpp | $(BUILD)
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+generate70: $(BUILD)/generate
+	./$(BUILD)/generate --output generated70 --target-bytes $(IFELSE70_TARGET_BYTES) --rules-per-module $(IFELSE70_RULES) --branches $(IFELSE70_BRANCHES) --operations $(IFELSE70_OPERATIONS) --seed $(IFELSE70_SEED) --shards $(IFELSE70_SHARDS) --symbol-prefix ifelse70
+
+full: compact $(BUILD)/catalog_dynamic70.o
+	tools/build70.sh
+
+test: compact
+	IFELSE_BIN=./$(BUILD)/ifelse-70gb-compact tests70/run_tests.sh
+
+test-full: full
+	mkdir -p benchmarks70
+	tools/build70_selftest.sh
+	tests70/run_full_tests.sh > benchmarks70/full_test_results.txt
+	cat benchmarks70/full_test_results.txt
+
+bench-full: full
+	mkdir -p benchmarks70
+	tools/build70_bench.sh
+	tools/build70_startup.sh
+	tools/build70_selftest.sh
+	tools/run70_benchmarks.sh
+
+verify:
+	mkdir -p benchmarks70
+	tools/verify70_source.sh > benchmarks70/source_audit.txt
+	cat benchmarks70/source_audit.txt
+
+manifest70:
+	tools/manifest70.sh
+
+api-status70: $(BUILD)/api_budget
+	IFELSE_API_LEDGER=.ifelse_api_ledger ./$(BUILD)/api_budget status
+
+package: verify manifest70
+	tools/package70_release.sh
+
+clean-build70:
+	rm -rf $(BUILD) dist70
