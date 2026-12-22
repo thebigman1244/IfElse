@@ -1,0 +1,98 @@
+CXX ?= c++
+CC ?= cc
+LD ?= ld
+RUSTC ?= rustc
+export CXX CC LD
+
+BUILD := build14
+IFELSE14_CPPFLAGS := -Iinclude14 -Isrc -Iinclude -Igenerated14/cpp
+CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -pedantic
+CFLAGS ?= -std=c11 -O2 -Wall -Wextra -pedantic
+
+IFELSE14_TARGET_BYTES ?= 14000000000
+IFELSE14_RULES ?= 8192
+IFELSE14_BRANCHES ?= 8
+IFELSE14_OPERATIONS ?= 1
+IFELSE14_SEED ?= 14000000000
+IFELSE14_SHARDS ?= 8
+IFELSE_API_BUDGET_USD ?= 1
+IFELSE_API_TARGET_USD ?= 0.5
+export IFELSE_API_BUDGET_USD IFELSE_API_TARGET_USD
+
+CORE_OBJECTS := $(BUILD)/main14.o $(BUILD)/engine14.o $(BUILD)/calculator14.o $(BUILD)/knowledge14.o $(BUILD)/c_bridge14.o
+COMPACT_OBJECTS := $(CORE_OBJECTS) $(BUILD)/catalog_stub14.o
+
+.PHONY: all compact generate14 full test test-full bench bench-full verify manifest14 api-status14 package clean-build14
+
+all: compact
+
+compact: $(BUILD)/ifelse-14gb-compact $(BUILD)/api_budget
+
+$(BUILD):
+	mkdir -p $(BUILD)
+
+$(BUILD)/main14.o: src14/main.cpp include14/ifelse14.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE14_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/engine14.o: src14/engine.cpp include14/ifelse14.h src/calculator.h src/knowledge_catalog.h src/catalog_runtime.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE14_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/calculator14.o: src/calculator.cpp src/calculator.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE14_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/knowledge14.o: src/knowledge_catalog.cpp src/knowledge_catalog.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE14_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/c_bridge14.o: src/c_bridge.c | $(BUILD)
+	$(CC) $(CPPFLAGS) $(IFELSE14_CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/catalog_stub14.o: src/catalog_stub.cpp src/catalog_runtime.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE14_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/catalog_dynamic14.o: src14/catalog_dynamic.cpp src/catalog_runtime.h generated14/cpp/shards.h | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(IFELSE14_CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/ifelse-14gb-compact: $(COMPACT_OBJECTS)
+	$(CXX) $(CXXFLAGS) $(COMPACT_OBJECTS) -o $@
+
+$(BUILD)/api_budget: tools/api_budget.cpp | $(BUILD)
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+$(BUILD)/generate: tools/generate.cpp | $(BUILD)
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+generate14: $(BUILD)/generate
+	./$(BUILD)/generate --output generated14 --target-bytes $(IFELSE14_TARGET_BYTES) --rules-per-module $(IFELSE14_RULES) --branches $(IFELSE14_BRANCHES) --operations $(IFELSE14_OPERATIONS) --seed $(IFELSE14_SEED) --shards $(IFELSE14_SHARDS)
+
+full: compact $(BUILD)/catalog_dynamic14.o
+	tools/build14.sh
+
+test: compact
+	IFELSE_BIN=./$(BUILD)/ifelse-14gb-compact tests14/run_tests.sh
+
+test-full: full
+	mkdir -p benchmarks14
+	tools/build14_selftest.sh
+	tests14/run_full_tests.sh > benchmarks14/full_test_results.txt
+	cat benchmarks14/full_test_results.txt
+
+bench-full: full
+	mkdir -p benchmarks14
+	tools/build14_bench.sh
+	tools/build14_startup.sh
+	tools/run14_benchmarks.sh
+
+verify:
+	tools/verify14_source.sh
+
+manifest14:
+	tools/manifest14.sh
+
+api-status14: $(BUILD)/api_budget
+	IFELSE_API_LEDGER=.ifelse_api_ledger ./$(BUILD)/api_budget status
+
+package: verify manifest14
+	tools/package14_release.sh
+
+clean-build14:
+	rm -rf $(BUILD) dist14

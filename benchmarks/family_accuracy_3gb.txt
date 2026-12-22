@@ -1,0 +1,9 @@
+model=IfElse-3GB
+accuracy_cases=10
+accuracy_passed=6
+accuracy_percent=60.00
+reasoning_cases=2
+reasoning_passed=0
+code_cases=1
+code_passed=0
+context_retention=0

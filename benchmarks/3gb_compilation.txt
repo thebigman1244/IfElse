@@ -1,0 +1,6 @@
+model=IfElse-3GB
+compilation_time_seconds=776
+build_jobs=2
+catalog_batch_size=32
+build_scope=fresh separate sandbox; original build artifacts preserved
+host_load=concurrent IfElse-14GB build was active

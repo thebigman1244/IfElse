@@ -22,10 +22,12 @@ std::string module_name(std::uint64_t index)
 
 class Generator {
 public:
-    Generator(fs::path output, std::uint64_t target, unsigned rules, unsigned branches, unsigned operations)
-        : output_(std::move(output)), target_(target), rules_per_module_(rules), branches_(branches), operations_(operations)
+    Generator(fs::path output, std::uint64_t target, unsigned rules, unsigned branches, unsigned operations,
+              std::uint64_t seed = 0, unsigned shards = 1)
+        : output_(std::move(output)), target_(target), rules_per_module_(rules), branches_(branches), operations_(operations),
+          seed_(seed), shards_(shards)
     {
-        if (target == 0 || rules == 0 || branches < 2 || operations == 0) {
+        if (target == 0 || rules == 0 || branches < 2 || operations == 0 || shards == 0) {
             throw std::runtime_error("invalid generator parameters");
         }
     }
@@ -45,6 +47,9 @@ public:
 
         std::uint64_t module_bytes = 0;
         std::uint64_t module_count = 0;
+        if (shards_ > 1000000) {
+            throw std::runtime_error("shard limit exceeded");
+        }
         while (module_bytes < target_) {
             std::string source = function_source(module_name(module_count), rules_per_module_, branches_, operations_);
             write_file(output_ / "cpp" / (module_name(module_count) + ".cpp"), source);
@@ -54,11 +59,16 @@ public:
                 throw std::runtime_error("module limit exceeded");
             }
         }
+        if (shards_ > module_count) {
+            throw std::runtime_error("shard count exceeds module count");
+        }
         write_catalog(module_count);
         std::cout << "generated_modules=" << module_count << '\n'
                   << "module_bytes=" << module_bytes << '\n'
                   << "target_bytes=" << target_ << '\n'
                   << "rules_per_module=" << rules_per_module_ << '\n'
+                  << "seed=" << seed_ << '\n'
+                  << "shards=" << shards_ << '\n'
                   << "constants_issued=" << serial_ << '\n';
     }
 
@@ -68,6 +78,8 @@ private:
     unsigned rules_per_module_;
     unsigned branches_;
     unsigned operations_;
+    std::uint64_t seed_;
+    unsigned shards_;
     std::uint64_t serial_ = 0;
 
     std::uint32_t constant()
@@ -75,7 +87,8 @@ private:
         if (serial_ >= 0xffffffffULL) {
             throw std::runtime_error("32-bit constant space exhausted");
         }
-        std::uint32_t value = static_cast<std::uint32_t>(serial_ * 2654435761ULL + 1013904223ULL);
+        std::uint32_t value = static_cast<std::uint32_t>(serial_ * 2654435761ULL + 1013904223ULL +
+                                                         seed_ * 2246822519ULL);
         ++serial_;
         return value;
     }
@@ -237,14 +250,23 @@ private:
     {
         for (const auto& entry : fs::directory_iterator(output_ / "cpp")) {
             std::string filename = entry.path().filename().string();
-            if (filename.rfind("module_", 0) == 0 && entry.path().extension() == ".cpp") {
+            if ((filename.rfind("module_", 0) == 0 || filename.rfind("shard_", 0) == 0) &&
+                entry.path().extension() == ".cpp") {
                 fs::remove(entry.path());
             }
         }
+        fs::remove(output_ / "cpp" / "catalog.cpp");
+        fs::remove(output_ / "cpp" / "catalog.h");
+        fs::remove(output_ / "cpp" / "shards.h");
+        fs::remove(output_ / "cpp" / "shards.txt");
     }
 
     void write_catalog(std::uint64_t module_count)
     {
+        if (shards_ > 1) {
+            write_sharded_catalog(module_count);
+            return;
+        }
         std::string header = "#ifndef IFELSE_CATALOG_H\n#define IFELSE_CATALOG_H\n";
         std::string source = "#include \"catalog.h\"\ntypedef unsigned long long (*IfElseCatalogFunction)(unsigned long long);\nstatic IfElseCatalogFunction const functions[] = {\n";
         for (std::uint64_t index = 0; index < module_count; ++index) {
@@ -258,6 +280,67 @@ private:
         source += "unsigned int ifelse_catalog_module_count(){return " + std::to_string(module_count) + "U;}\n";
         write_file(output_ / "cpp" / "catalog.h", header);
         write_file(output_ / "cpp" / "catalog.cpp", source);
+    }
+
+    static std::string shard_tag(unsigned int shard)
+    {
+        char buffer[64];
+        std::snprintf(buffer, sizeof(buffer), "%02u", shard);
+        return buffer;
+    }
+
+    void write_sharded_catalog(std::uint64_t module_count)
+    {
+        std::vector<std::uint64_t> offsets(shards_ + 1, 0);
+        for (unsigned int shard = 0; shard < shards_; ++shard) {
+            offsets[shard + 1] = offsets[shard] + module_count / shards_ +
+                                 (shard < module_count % shards_ ? 1 : 0);
+        }
+
+        std::string header = "#ifndef IFELSE_CATALOG_H\n#define IFELSE_CATALOG_H\n";
+        for (std::uint64_t index = 0; index < module_count; ++index) {
+            header += "unsigned long long ifelse_" + module_name(index) + "(unsigned long long);\n";
+        }
+        header += "extern \"C\" {\n";
+        for (unsigned int shard = 0; shard < shards_; ++shard) {
+            const std::string tag = shard_tag(shard);
+            header += "unsigned long long ifelse14_shard_" + tag + "(unsigned int module,unsigned long long x);\n";
+            header += "unsigned int ifelse14_shard_" + tag + "_count();\n";
+        }
+        header += "}\n#endif\n";
+
+        std::string manifest = "#ifndef IFELSE14_SHARDS_H\n#define IFELSE14_SHARDS_H\n";
+        manifest += "static const unsigned int ifelse14_shard_count = " + std::to_string(shards_) + "U;\n";
+        manifest += "static const unsigned int ifelse14_module_count = " + std::to_string(module_count) + "U;\n";
+        manifest += "static const unsigned int ifelse14_shard_offsets[] = {";
+        for (unsigned int shard = 0; shard <= shards_; ++shard) {
+            manifest += (shard == 0 ? "" : ",") + std::to_string(offsets[shard]) + "U";
+        }
+        manifest += "};\nstatic const unsigned int ifelse14_shard_counts[] = {";
+        for (unsigned int shard = 0; shard < shards_; ++shard) {
+            manifest += (shard == 0 ? "" : ",") + std::to_string(offsets[shard + 1] - offsets[shard]) + "U";
+        }
+        manifest += "};\n#endif\n";
+
+        std::string shard_list;
+        for (unsigned int shard = 0; shard < shards_; ++shard) {
+            const std::string tag = shard_tag(shard);
+            shard_list += tag + " " + std::to_string(offsets[shard]) + " " +
+                          std::to_string(offsets[shard + 1] - offsets[shard]) + "\n";
+            std::string source = "#include \"catalog.h\"\ntypedef unsigned long long (*IfElseShardFunction)(unsigned long long);\nstatic IfElseShardFunction const functions[] = {\n";
+            for (std::uint64_t index = offsets[shard]; index < offsets[shard + 1]; ++index) {
+                source += "ifelse_" + module_name(index) + ",\n";
+            }
+            source += "};\n";
+            source += "extern \"C\" unsigned long long ifelse14_shard_" + tag + "(unsigned int module,unsigned long long x){\n";
+            source += "if(module>=sizeof(functions)/sizeof(functions[0])){return 0;}else{return functions[module](x);}}\n";
+            source += "extern \"C\" unsigned int ifelse14_shard_" + tag + "_count(){return " +
+                      std::to_string(offsets[shard + 1] - offsets[shard]) + "U;}\n";
+            write_file(output_ / "cpp" / ("shard_" + tag + ".cpp"), source);
+        }
+        write_file(output_ / "cpp" / "catalog.h", header);
+        write_file(output_ / "cpp" / "shards.h", manifest);
+        write_file(output_ / "cpp" / "shards.txt", shard_list);
     }
 
     static void write_file(const fs::path& path, const std::string& contents)
@@ -285,7 +368,7 @@ std::uint64_t number(const std::string& text)
 
 void usage()
 {
-    std::cout << "generate --output DIR [--target-bytes N] [--rules-per-module N] [--branches N] [--operations N]\n"
+    std::cout << "generate --output DIR [--target-bytes N] [--rules-per-module N] [--branches N] [--operations N] [--seed N] [--shards N]\n"
               << "generate --output DIR --smoke-only\n";
 }
 
@@ -299,6 +382,8 @@ int main(int argc, char** argv)
         unsigned rules = 2048;
         unsigned branches = 8;
         unsigned operations = 1;
+        std::uint64_t seed = 0;
+        unsigned shards = 1;
         bool smoke = false;
         for (int index = 1; index < argc; ++index) {
             std::string argument = argv[index];
@@ -324,11 +409,15 @@ int main(int argc, char** argv)
                 branches = static_cast<unsigned>(number(value));
             } else if (argument == "--operations") {
                 operations = static_cast<unsigned>(number(value));
+            } else if (argument == "--seed") {
+                seed = number(value);
+            } else if (argument == "--shards") {
+                shards = static_cast<unsigned>(number(value));
             } else {
                 throw std::runtime_error("unknown argument: " + argument);
             }
         }
-        Generator generator(output, target, rules, branches, operations);
+        Generator generator(output, target, rules, branches, operations, seed, shards);
         if (smoke) {
             generator.smoke_only();
         } else {

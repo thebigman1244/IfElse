@@ -1,0 +1,10 @@
+tools/verify14_source.sh
+module_files=2779
+module_bytes=14001155021
+minimum_bytes=14000000000
+rule_bodies=22765568
+unique_rule_bodies=22765568
+duplicate_rule_bodies=0
+comment_or_blank_padding=none
+source_size_ok=true
+shard_manifest=ok

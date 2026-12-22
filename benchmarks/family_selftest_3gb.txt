@@ -1,0 +1,1 @@
+full_catalog_selftest=ok modules=2382 checksum=4395663707413328957 max_rss_kib=3.45056e+06 chat_catalog_integration=ok

@@ -1,5 +1,9 @@
 # Large Conditional Model Architecture
 
+## IfElse-14GB generation
+
+IfElse-14GB uses the separate `generated14` tree and `build14` outputs. Its generator emits eight shard catalogs; `src14/catalog_dynamic.cpp` lazily loads one `libifelse14_shard_*.dylib` at a time and dispatches by the module ranges in `shards.h`. The original monolithic 3 GB loader and catalog remain unchanged. See [docs/BUILD14.md](docs/BUILD14.md) for build and resource controls.
+
 ## Layers
 
 ### Compact executable

@@ -1,5 +1,26 @@
 # Changelog
 
+## v2.0.0 — 2026-12-22
+
+The second Large Conditional Model generation.
+
+- Added 14,001,155,021 bytes of generated C++ across 2,779 modules in `generated14`.
+- Added 16,611,473,584 bytes of compiled catalog data across eight independently loadable shards.
+- Added local arithmetic, curated knowledge, C++ snippets, rule-based reasoning, and in-memory context retention.
+- Added resumable two-worker module builds, 32-object batches, bounded one-shard runtime loading, and disk safeguards.
+- Passed the complete source audit: 22,765,568 unique rule bodies, zero duplicates, and no comment or blank-line padding.
+- Passed known-answer, compact regression, chatbot integration, and complete 2,779-module self-tests.
+- Added identical family accuracy and performance tests in `benchmarks/family_results.txt`.
+- Measured 10/10 shared accuracy cases for IfElse-14GB and 6/10 for IfElse-3GB.
+- Measured 9,382.26 warm responses/s and 1,505.22 µs average launcher startup for IfElse-14GB.
+- Preserved the original 3 GB source catalog, build artifacts, v1.0.0 release, and Git history.
+
+### Verified limits
+
+- macOS ARM64 tested; Linux and Windows untested.
+- The first 14 GB build invocation hit a 120-second timeout. The resumed invocation took 3,179 seconds; combined active invocation time was 3,299 seconds. An uninterrupted full-build time was not measured.
+- IfElse-32GB and IfElse-70GB are planned and have not been generated or released.
+
 ## v1.0.0 — 2026-12-21
 
 The first Large Conditional Model release.
