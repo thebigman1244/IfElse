@@ -1,20 +1,22 @@
-# IfElse roadmap
+# Model roadmap
 
-[Releases](https://github.com/thebigman1244/IfElse/releases) · [Changelog](../CHANGELOG.md) · [Evaluation protocol](../benchmarks/FAMILY.md)
-
-| Generation | Status | Evidence |
+| Generation | Status | Available evidence |
 |---|---|---|
-| IfElse-3GB · Foundation | Released | [v1.0.0](../RELEASE_NOTES_v1.0.0.md) · single catalog |
-| IfElse-14GB · Reasoning | Released | [v2.0.0](../RELEASE_NOTES_v2.0.0.md) · eight shards |
-| IfElse-32GB | Planned | No release assets or measurements |
-| IfElse-70GB | Planned | No release assets or measurements |
+| IfElse-3GB · Foundation | [Released](https://github.com/thebigman1244/IfElse/releases/tag/v1.0.0) | [Model card](../MODEL_CARD.md), single catalog |
+| IfElse-14GB · Reasoning | [Released](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) | [Model card](../MODEL_CARD_14GB.md), eight shards |
+| IfElse-32GB | Planned | No build or measurements published |
+| IfElse-70GB | Planned | No build or measurements published |
 
-The planned names indicate source-size targets. Their runtime features, hardware requirements, packaging and release dates remain open.
+The planned sizes are targets for generated C++ source. Hardware requirements, release dates and features remain open.
 
-## Questions for the next generation
+## Questions for the next build
 
-1. **Where does a shard switch become expensive?** Compare repeated calls, sequential sweeps and alternating shards under the same compiler and cache conditions.
-2. **What does another gigabyte buy?** Hold the text engine fixed. Vary module count and rules per module separately, then report source bytes, compile time, disk use, latency and peak resident memory.
-3. **Which rules generalize?** Test unseen names, reordered quantities and unsupported units. Publish failures alongside exact answers and keep the original ten cases for continuity.
+**Can the engine identify quantities by unit?** The [paired rate problems](../benchmarks/evaluation/README.md) exposed an assumption about word order. Keep those eight prompts unchanged. Test new units and extra quantities in a separate series.
 
-Before listing a generation as released, publish its source provenance, tested platform, verified downloads, known answers, complete module sweep and comparable measurements. Report interrupted builds separately from clean runs.
+**Does a rule use the supplied premise?** Compare the current stock conclusion against substitutions of the subject and relation. Report the exact output for each failure. Separate retrieval from deductions on unfamiliar terms.
+
+**What does a larger catalog cost?** Hold compiler, engine and seed fixed. Vary the number of modules independently from the number of rules within a module. Repeat the [grouped and alternating workload](../benchmarks/evaluation/LOCALITY.md), then measure random access separately. Report clean and resumed compilation times separately.
+
+## Release criteria
+
+A generation moves to released when the source, binaries, hashes, model card and reproduction instructions are public. Record the tested hardware, run the complete module sweep and repeat the published protocols on the existing models alongside the candidate. Keep historical reports available when changing the scoring rules.

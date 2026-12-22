@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img">
-  <title>IfElse</title>
-  <rect width="100" height="100" fill="#ff6036"/>
-  <path d="M14 50H36L64 22H86 M36 50L64 78H86" fill="none" stroke="#121c21" stroke-width="13"/>
-  <rect x="66" y="44" width="12" height="12" fill="#121c21"/>
+<title>IfElse</title>
+<rect width="100" height="100" fill="#ff6036"/>
+<path d="M12 50H28C48 50 47 23 67 23H88 M28 50C48 50 47 77 67 77H88" fill="none" stroke="#121c21" stroke-width="14"/>
+<rect x="67" y="43" width="14" height="14" fill="#121c21"/>
 </svg>

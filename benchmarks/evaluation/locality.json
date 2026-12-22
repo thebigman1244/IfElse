@@ -1,0 +1,91 @@
+{
+  "protocol": 1,
+  "calls_per_session": 128,
+  "rounds": 10,
+  "os": "Darwin",
+  "os_release": "25.5.0",
+  "machine": "arm64",
+  "python": "3.14.4",
+  "models": [
+    {
+      "version": "IfElse-3GB 1.0.0 (local conditional parody)",
+      "launcher_sha256": "287755ad87f57e87ef31d4842618dbec6c57cc0319aacc5bd986e3d6e910685e",
+      "endpoints": [
+        "module=0 value=42 result=17780631814432537083",
+        "module=2381 value=42 result=9063905139166817947"
+      ],
+      "sessions": {
+        "grouped": {
+          "elapsed_ns": [
+            5671541,
+            5274417,
+            4866250,
+            5114084,
+            5030291,
+            4985833,
+            4990000,
+            5106500,
+            5090583,
+            5012833
+          ],
+          "median_ms": 5.0604
+        },
+        "alternating": {
+          "elapsed_ns": [
+            5289750,
+            5823916,
+            5025708,
+            5769584,
+            67715292,
+            5710250,
+            5007458,
+            5709667,
+            4836709,
+            5991917
+          ],
+          "median_ms": 5.71
+        }
+      }
+    },
+    {
+      "version": "IfElse-14GB 2.0.0 (local conditional parody)",
+      "launcher_sha256": "068238ee4cd1402688258617ac21982e3684442ecaf24598f2cb986da34f91a2",
+      "endpoints": [
+        "module=0 value=42 result=9352074353943845371",
+        "module=2778 value=42 result=8095032558978075291"
+      ],
+      "sessions": {
+        "grouped": {
+          "elapsed_ns": [
+            16513708,
+            15709875,
+            15907541,
+            15889792,
+            16815167,
+            16193750,
+            16465500,
+            15903792,
+            16541958,
+            16495459
+          ],
+          "median_ms": 16.3296
+        },
+        "alternating": {
+          "elapsed_ns": [
+            85799458,
+            85192542,
+            86299083,
+            86573167,
+            86918875,
+            85783041,
+            83490541,
+            84374167,
+            85737792,
+            95290708
+          ],
+          "median_ms": 85.7912
+        }
+      }
+    }
+  ]
+}

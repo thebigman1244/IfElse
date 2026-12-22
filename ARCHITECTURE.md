@@ -2,6 +2,8 @@
 
 A full IfElse reply can carry two independent results. The engine chooses the words. A compiled C++ function turns the same prompt into a 64-bit integer. The CLI prints them on one line.
 
+![A lookup selects the text. A separate hash routes hello to a compiled function in shard 06.](docs/assets/architecture.svg)
+
 ## Trace one prompt
 
 Run `hello` from each [release directory](docs/INSTALL.md). Both engines find the same greeting in their handwritten tables.
@@ -66,13 +68,15 @@ The target exceeds the divisor, so this equality can never hold. The generator i
 
 ## Dispatch and memory
 
+![The 3.56 GB Foundation catalog spans one library. Reasoning splits 16.61 GB across eight shards.](docs/assets/shards.svg)
+
 | Build | Catalog organization | Loading behavior |
 |---|---|---|
 | Compact | [Stub](src/catalog_stub.cpp) with zero modules | Keeps the language rules and omits numeric suffixes |
 | Foundation | [One library](src/catalog_dynamic.cpp) with 2,382 modules | Resolves count and dispatch symbols on first use and keeps the handle open |
 | Reasoning | [Eight libraries](src14/catalog_dynamic.cpp) with 347 or 348 modules each | Maps global IDs to shard offsets, closes the previous handle on a switch and loads the requested shard |
 
-For example, module 2,282 belongs to shard 06, which starts at 2,085. The loader calls local module 197. Repeating that request reuses the open handle. Changing shards can incur loader and page faults. A handle count alone does not predict resident memory.
+For example, module 2,282 belongs to shard 06, which starts at 2,085. The loader calls local module 197. Repeating that request reuses the open handle. Changing shards can incur loader and page faults. A handle count alone does not predict resident memory. The [command order experiment](benchmarks/evaluation/LOCALITY.md) measures the effect of repeatedly switching between shards 00 and 07.
 
 The Reasoning launcher knows the [module ranges](benchmarks14/source_manifest.txt) before it opens any library. Its `--stats` output alone cannot confirm that all shards load. A failed load can print a diagnostic to standard error and return a numeric zero. Verify the packaged checksums and compare known answers when checking an installation.
 

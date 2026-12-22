@@ -6,8 +6,8 @@ Both prebuilt models run on **Apple silicon Macs**. The installer uses the syste
 
 | Selector | Download | Compiled libraries | Free space check |
 |---|---:|---:|---:|
-| `3gb` | 1.35 GB · 1 archive | 3.56 GB | 6 GiB |
-| `14gb` | 6.30 GB · 12 parts | 16.61 GB | 24 GiB |
+| `foundation` | 1.35 GB · 1 archive | 3.56 GB | 6 GiB |
+| `reasoning` | 6.30 GB · 12 parts | 16.61 GB | 24 GiB |
 
 The free-space checks include temporary downloads and headroom. Source parts are only for developers. Linux, Intel Macs and Windows have no tested binary here.
 
@@ -19,10 +19,12 @@ In a new directory, download the script once. You can inspect it before running 
 curl -fL https://raw.githubusercontent.com/thebigman1244/IfElse/main/install.sh -o ifelse-install.sh
 ```
 
+Run `bash ifelse-install.sh --list` to see both options. The shorter selectors `3gb` and `14gb` and the full model names also work.
+
 **Foundation** installs into `ifelse-3gb/`.
 
 ```sh
-bash ifelse-install.sh 3gb
+bash ifelse-install.sh foundation
 ./ifelse-3gb/ifelse-3gb --catalog 0 42
 ./ifelse-3gb/ifelse-3gb
 ```
@@ -32,7 +34,7 @@ Expected result for module 0 is `17780631814432537083`.
 **Reasoning** installs into `ifelse-14gb/`.
 
 ```sh
-bash ifelse-install.sh 14gb
+bash ifelse-install.sh reasoning
 ./ifelse-14gb/ifelse-14gb --catalog 0 42
 ./ifelse-14gb/ifelse-14gb
 ```
@@ -48,11 +50,11 @@ Download the [installer](https://raw.githubusercontent.com/thebigman1244/IfElse/
 - **Foundation** needs the [macOS archive](https://github.com/thebigman1244/IfElse/releases/download/v1.0.0/ifelse-3gb-v1.0.0-macos-arm64.tar.gz) and [SHA256SUMS](https://github.com/thebigman1244/IfElse/releases/download/v1.0.0/SHA256SUMS).
 - **Reasoning** needs the 12 [macOS parts](https://github.com/thebigman1244/IfElse/releases/tag/v2.0.0) ending in `.part_aa` through `.part_al` and [SHA256SUMS](https://github.com/thebigman1244/IfElse/releases/download/v2.0.0/SHA256SUMS). Skip files with `-source` in the name.
 
-Check the files, then pass the directory to the script. Replace `14gb` with `3gb` for Foundation. This mode makes no downloads. A failed part check identifies which file to fetch again.
+Check the files, then pass the directory to the script. Replace `reasoning` with `foundation` for Foundation. This mode makes no downloads. A failed part check identifies which file to fetch again.
 
 ```sh
 (cd assets && shasum -a 256 -c SHA256SUMS) &&
-bash ifelse-install.sh 14gb ./assets
+bash ifelse-install.sh reasoning ./assets
 ```
 
 For a script-free install, follow the manual commands in the [v1 notes](../RELEASE_NOTES_v1.0.0.md) or [v2 notes](../RELEASE_NOTES_v2.0.0.md). The latter needs space for another 6.30 GB copy of the combined archive.

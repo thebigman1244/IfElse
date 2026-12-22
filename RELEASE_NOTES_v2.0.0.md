@@ -10,7 +10,7 @@ Allow 24 GiB free. The [installer](https://github.com/thebigman1244/IfElse/blob/
 
 ```sh
 curl -fL https://raw.githubusercontent.com/thebigman1244/IfElse/main/install.sh -o ifelse-install.sh
-bash ifelse-install.sh 14gb
+bash ifelse-install.sh reasoning
 ./ifelse-14gb/ifelse-14gb
 ```
 
@@ -36,6 +36,10 @@ In a new directory save all 12 files beginning with `ifelse-14gb-v2.0.0-macos-ar
 Expect `module=2778 value=42 result=8095032558978075291`. Keep all eight libraries beside the launcher.
 
 For the **generated source**, use the [source reconstruction instructions](https://github.com/thebigman1244/IfElse/blob/main/docs/INSTALL.md#reasoning-source-archive) with the ten `-source` parts, `SOURCE_SHA256SUMS` and `ARCHIVE_SHA256SUMS`. GitHub's automatic source snapshots omit this catalog.
+
+## Evaluation
+
+The [behavioral comparison](https://github.com/thebigman1244/IfElse/blob/main/benchmarks/evaluation/README.md) reports stored lookup, arithmetic, session recall and changes to the wording of a problem separately. The [command order test](https://github.com/thebigman1244/IfElse/blob/main/benchmarks/evaluation/LOCALITY.md) measures how the catalog handles alternating requests.
 
 ## Verification
 

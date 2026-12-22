@@ -26,7 +26,7 @@ $ ./ifelse-14gb --reason 'Mira is a cat'
 No hardcoded reasoning rule matched that problem.
 ```
 
-The first example computed an answer. The second pair exposes a literal pattern in the [reasoning table](src14/engine.cpp). This distinction matters when reading the [benchmark results](benchmarks/FAMILY.md).
+Adding the premise changes which rule matches. In the [paired evaluation](benchmarks/evaluation/README.md), `All cats are mammals. Mira is a cat.` triggers the [stored conclusion](src14/engine.cpp) about Tom. The word “Mira” never appears in the answer.
 
 ## Inspect session memory
 

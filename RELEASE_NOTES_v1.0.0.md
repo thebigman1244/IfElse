@@ -10,7 +10,7 @@ Allow 6 GiB free. From a writable folder, download the [installer](https://githu
 
 ```sh
 curl -fL https://raw.githubusercontent.com/thebigman1244/IfElse/main/install.sh -o ifelse-install.sh
-bash ifelse-install.sh 3gb
+bash ifelse-install.sh foundation
 ./ifelse-3gb/ifelse-3gb
 ```
 
@@ -32,6 +32,10 @@ Save the [binary archive](https://github.com/thebigman1244/IfElse/releases/downl
 Expect `module=0 value=42 result=17780631814432537083`. Keep the launcher beside `libifelse_catalog.dylib`.
 
 Archive SHA-256 is `02dea22bbd8eb2ba6772dc5bc7997b750209a3866578db7faa1b4cd0580b53a7`.
+
+## Evaluation
+
+The [behavioral comparison](https://github.com/thebigman1244/IfElse/blob/main/benchmarks/evaluation/README.md) reports stored lookup, arithmetic, session recall and changes to the wording of a problem separately. The [command order test](https://github.com/thebigman1244/IfElse/blob/main/benchmarks/evaluation/LOCALITY.md) measures how the catalog handles alternating requests.
 
 ## Verification
 

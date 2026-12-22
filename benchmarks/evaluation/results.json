@@ -1,0 +1,582 @@
+{
+  "protocol": 1,
+  "os": "Darwin",
+  "machine": "arm64",
+  "cases": [
+    {
+      "group": "lookup",
+      "prompt": "capital of Japan",
+      "expected": "The capital of Japan is Tokyo.",
+      "command": "--fact",
+      "readout": "exact"
+    },
+    {
+      "group": "lookup",
+      "prompt": "water formula",
+      "expected": "Water is H2O: two hydrogen atoms and one oxygen atom.",
+      "command": "--fact",
+      "readout": "exact"
+    },
+    {
+      "group": "lookup",
+      "prompt": "binary",
+      "expected": "Binary uses digits zero and one.",
+      "command": "--fact",
+      "readout": "exact"
+    },
+    {
+      "group": "lookup",
+      "prompt": "algorithm",
+      "expected": "An algorithm is a finite procedure for solving a problem.",
+      "command": "--fact",
+      "readout": "exact"
+    },
+    {
+      "group": "arithmetic",
+      "prompt": "17+4*9",
+      "expected": "53",
+      "command": "--calc",
+      "readout": "exact"
+    },
+    {
+      "group": "arithmetic",
+      "prompt": "(17+4)*9",
+      "expected": "189",
+      "command": "--calc",
+      "readout": "exact"
+    },
+    {
+      "group": "arithmetic",
+      "prompt": "(-3)*8+5",
+      "expected": "-19",
+      "command": "--calc",
+      "readout": "exact"
+    },
+    {
+      "group": "arithmetic",
+      "prompt": "137%13",
+      "expected": "7",
+      "command": "--calc",
+      "readout": "exact"
+    },
+    {
+      "group": "arithmetic",
+      "prompt": "(29-14)/4",
+      "expected": "3.75",
+      "command": "--calc",
+      "readout": "exact"
+    },
+    {
+      "group": "arithmetic",
+      "prompt": "6-(7-9)",
+      "expected": "8",
+      "command": "--calc",
+      "readout": "exact"
+    },
+    {
+      "group": "invalid arithmetic",
+      "prompt": "26/(8-8)",
+      "expected": "error: division by zero",
+      "command": "--calc",
+      "readout": "exact"
+    },
+    {
+      "group": "invalid arithmetic",
+      "prompt": "1 +",
+      "expected": "error: expected a number",
+      "command": "--calc",
+      "readout": "exact"
+    },
+    {
+      "group": "invalid arithmetic",
+      "prompt": "(4*7",
+      "expected": "error: missing closing parenthesis",
+      "command": "--calc",
+      "readout": "exact"
+    },
+    {
+      "group": "distance first",
+      "prompt": "A bike covers 47 miles in 2 hours. How far in 7 hours?",
+      "expected": "164.5 miles",
+      "command": "--reason",
+      "readout": "distance"
+    },
+    {
+      "group": "time first",
+      "prompt": "In 2 hours a bike covers 47 miles. How far in 7 hours?",
+      "expected": "164.5 miles",
+      "command": "--reason",
+      "readout": "distance"
+    },
+    {
+      "group": "distance first",
+      "prompt": "A bike covers 91 miles in 7 hours. How far in 6 hours?",
+      "expected": "78 miles",
+      "command": "--reason",
+      "readout": "distance"
+    },
+    {
+      "group": "time first",
+      "prompt": "In 7 hours a bike covers 91 miles. How far in 6 hours?",
+      "expected": "78 miles",
+      "command": "--reason",
+      "readout": "distance"
+    },
+    {
+      "group": "distance first",
+      "prompt": "A bike covers 144 miles in 8 hours. How far in 3 hours?",
+      "expected": "54 miles",
+      "command": "--reason",
+      "readout": "distance"
+    },
+    {
+      "group": "time first",
+      "prompt": "In 8 hours a bike covers 144 miles. How far in 3 hours?",
+      "expected": "54 miles",
+      "command": "--reason",
+      "readout": "distance"
+    },
+    {
+      "group": "distance first",
+      "prompt": "A bike covers 39 miles in 4 hours. How far in 5 hours?",
+      "expected": "48.75 miles",
+      "command": "--reason",
+      "readout": "distance"
+    },
+    {
+      "group": "time first",
+      "prompt": "In 4 hours a bike covers 39 miles. How far in 5 hours?",
+      "expected": "48.75 miles",
+      "command": "--reason",
+      "readout": "distance"
+    },
+    {
+      "group": "stock conclusion",
+      "prompt": "All cats are mammals. Tom is a cat.",
+      "expected": "Tom is a mammal",
+      "command": "--reason",
+      "readout": "conclusion"
+    },
+    {
+      "group": "changed subject",
+      "prompt": "All cats are mammals. Mira is a cat.",
+      "expected": "Mira is a mammal",
+      "command": "--reason",
+      "readout": "conclusion"
+    },
+    {
+      "group": "changed subject",
+      "prompt": "All cats are mammals. Lin is a cat.",
+      "expected": "Lin is a mammal",
+      "command": "--reason",
+      "readout": "conclusion"
+    },
+    {
+      "group": "changed subject",
+      "prompt": "All cats are mammals. Ivo is a cat.",
+      "expected": "Ivo is a mammal",
+      "command": "--reason",
+      "readout": "conclusion"
+    },
+    {
+      "group": "new relation",
+      "prompt": "All vops are mips. Mira is a vop.",
+      "expected": "Mira is a mip",
+      "command": "--reason",
+      "readout": "conclusion"
+    },
+    {
+      "group": "new relation",
+      "prompt": "All feps are vops. Lin is a fep.",
+      "expected": "Lin is a vop",
+      "command": "--reason",
+      "readout": "conclusion"
+    },
+    {
+      "group": "new relation",
+      "prompt": "All mips are feps. Ivo is a mip.",
+      "expected": "Ivo is a fep",
+      "command": "--reason",
+      "readout": "conclusion"
+    },
+    {
+      "group": "session",
+      "prompt": "remember my name is Niko\nwhat is my name",
+      "expected": "Your name is Niko.",
+      "command": "chat",
+      "readout": "last turn"
+    },
+    {
+      "group": "session",
+      "prompt": "remember my name is Ava\nremember my name is Rae\nwhat is my name",
+      "expected": "Your name is Rae.",
+      "command": "chat",
+      "readout": "last turn"
+    },
+    {
+      "group": "session",
+      "prompt": "remember my name is Ava\nforget name\nwhat is my name",
+      "expected": "I do not remember your name.",
+      "command": "chat",
+      "readout": "last turn"
+    },
+    {
+      "group": "session",
+      "prompt": "remember my favorite color is rust\nwhat is my favorite color",
+      "expected": "Your favorite color is rust.",
+      "command": "chat",
+      "readout": "last turn"
+    }
+  ],
+  "models": [
+    {
+      "version": "IfElse-3GB 1.0.0 (local conditional parody)",
+      "launcher_sha256": "287755ad87f57e87ef31d4842618dbec6c57cc0319aacc5bd986e3d6e910685e",
+      "catalog_modules": 2382,
+      "summary": {
+        "lookup": {
+          "pass": 4,
+          "fail": 0,
+          "unsupported": 0
+        },
+        "arithmetic": {
+          "pass": 6,
+          "fail": 0,
+          "unsupported": 0
+        },
+        "invalid arithmetic": {
+          "pass": 3,
+          "fail": 0,
+          "unsupported": 0
+        },
+        "distance first": {
+          "pass": 0,
+          "fail": 0,
+          "unsupported": 4
+        },
+        "time first": {
+          "pass": 0,
+          "fail": 0,
+          "unsupported": 4
+        },
+        "stock conclusion": {
+          "pass": 0,
+          "fail": 0,
+          "unsupported": 1
+        },
+        "changed subject": {
+          "pass": 0,
+          "fail": 0,
+          "unsupported": 3
+        },
+        "new relation": {
+          "pass": 0,
+          "fail": 0,
+          "unsupported": 3
+        },
+        "session": {
+          "pass": 0,
+          "fail": 4,
+          "unsupported": 0
+        }
+      },
+      "outcomes": [
+        {
+          "status": "pass",
+          "stdout": "The capital of Japan is Tokyo."
+        },
+        {
+          "status": "pass",
+          "stdout": "Water is H2O: two hydrogen atoms and one oxygen atom."
+        },
+        {
+          "status": "pass",
+          "stdout": "Binary uses digits zero and one."
+        },
+        {
+          "status": "pass",
+          "stdout": "An algorithm is a finite procedure for solving a problem."
+        },
+        {
+          "status": "pass",
+          "stdout": "53"
+        },
+        {
+          "status": "pass",
+          "stdout": "189"
+        },
+        {
+          "status": "pass",
+          "stdout": "-19"
+        },
+        {
+          "status": "pass",
+          "stdout": "7"
+        },
+        {
+          "status": "pass",
+          "stdout": "3.75"
+        },
+        {
+          "status": "pass",
+          "stdout": "8"
+        },
+        {
+          "status": "pass",
+          "stdout": "error: division by zero"
+        },
+        {
+          "status": "pass",
+          "stdout": "error: expected a number"
+        },
+        {
+          "status": "pass",
+          "stdout": "error: missing closing parenthesis"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "unsupported"
+        },
+        {
+          "status": "fail",
+          "stdout": "IfElse-3GB: local conditionals, zero neural networks.\nType /help for commands or /quit to leave.\nifelse> If you say so. Else, I have no further information. [full-catalog module=1178 result=14986032468439857173 else]\nifelse> If you say so. Else, I have no further information. [full-catalog module=1698 result=12673454934140868783 else]\nifelse> "
+        },
+        {
+          "status": "fail",
+          "stdout": "IfElse-3GB: local conditionals, zero neural networks.\nType /help for commands or /quit to leave.\nifelse> That input has been routed to a highly specific conditional dead end. [full-catalog module=975 result=17553890704242892308 if]\nifelse> If you say so. Else, I have no further information. [full-catalog module=1557 result=14385025741826319972 if]\nifelse> If you say so. Else, I have no further information. [full-catalog module=1698 result=12673454934140868783 else]\nifelse> "
+        },
+        {
+          "status": "fail",
+          "stdout": "IfElse-3GB: local conditionals, zero neural networks.\nType /help for commands or /quit to leave.\nifelse> That input has been routed to a highly specific conditional dead end. [full-catalog module=975 result=17553890704242892308 if]\nifelse> If you say so. Else, I have no further information. [full-catalog module=1525 result=1182718428113586187 else]\nifelse> If you say so. Else, I have no further information. [full-catalog module=1698 result=12673454934140868783 else]\nifelse> "
+        },
+        {
+          "status": "fail",
+          "stdout": "IfElse-3GB: local conditionals, zero neural networks.\nType /help for commands or /quit to leave.\nifelse> Rust is a systems programming language. Rustc is available for the optional smoke test. [full-catalog module=1189 result=10905120419941867361 else]\nifelse> That input has been routed to a highly specific conditional dead end. [full-catalog module=988 result=17928743784505907588 if]\nifelse> "
+        }
+      ]
+    },
+    {
+      "version": "IfElse-14GB 2.0.0 (local conditional parody)",
+      "launcher_sha256": "068238ee4cd1402688258617ac21982e3684442ecaf24598f2cb986da34f91a2",
+      "catalog_modules": 2779,
+      "summary": {
+        "lookup": {
+          "pass": 4,
+          "fail": 0,
+          "unsupported": 0
+        },
+        "arithmetic": {
+          "pass": 6,
+          "fail": 0,
+          "unsupported": 0
+        },
+        "invalid arithmetic": {
+          "pass": 3,
+          "fail": 0,
+          "unsupported": 0
+        },
+        "distance first": {
+          "pass": 4,
+          "fail": 0,
+          "unsupported": 0
+        },
+        "time first": {
+          "pass": 0,
+          "fail": 4,
+          "unsupported": 0
+        },
+        "stock conclusion": {
+          "pass": 1,
+          "fail": 0,
+          "unsupported": 0
+        },
+        "changed subject": {
+          "pass": 0,
+          "fail": 3,
+          "unsupported": 0
+        },
+        "new relation": {
+          "pass": 0,
+          "fail": 3,
+          "unsupported": 0
+        },
+        "session": {
+          "pass": 4,
+          "fail": 0,
+          "unsupported": 0
+        }
+      },
+      "outcomes": [
+        {
+          "status": "pass",
+          "stdout": "The capital of Japan is Tokyo."
+        },
+        {
+          "status": "pass",
+          "stdout": "Water is H2O: two hydrogen atoms and one oxygen atom."
+        },
+        {
+          "status": "pass",
+          "stdout": "Binary uses digits zero and one."
+        },
+        {
+          "status": "pass",
+          "stdout": "An algorithm is a finite procedure for solving a problem."
+        },
+        {
+          "status": "pass",
+          "stdout": "53"
+        },
+        {
+          "status": "pass",
+          "stdout": "189"
+        },
+        {
+          "status": "pass",
+          "stdout": "-19"
+        },
+        {
+          "status": "pass",
+          "stdout": "7"
+        },
+        {
+          "status": "pass",
+          "stdout": "3.75"
+        },
+        {
+          "status": "pass",
+          "stdout": "8"
+        },
+        {
+          "status": "pass",
+          "stdout": "error: division by zero"
+        },
+        {
+          "status": "pass",
+          "stdout": "error: expected a number"
+        },
+        {
+          "status": "pass",
+          "stdout": "error: missing closing parenthesis"
+        },
+        {
+          "status": "pass",
+          "stdout": "Step 1: speed = 47 / 2 = 23.5 miles per hour. Step 2: distance = 23.5 * 7 = 164.5 miles."
+        },
+        {
+          "status": "fail",
+          "stdout": "Step 1: speed = 2 / 47 = 0.0425531914894 miles per hour. Step 2: distance = 0.0425531914894 * 7 = 0.297872340426 miles."
+        },
+        {
+          "status": "pass",
+          "stdout": "Step 1: speed = 91 / 7 = 13 miles per hour. Step 2: distance = 13 * 6 = 78 miles."
+        },
+        {
+          "status": "fail",
+          "stdout": "Step 1: speed = 7 / 91 = 0.0769230769231 miles per hour. Step 2: distance = 0.0769230769231 * 6 = 0.461538461538 miles."
+        },
+        {
+          "status": "pass",
+          "stdout": "Step 1: speed = 144 / 8 = 18 miles per hour. Step 2: distance = 18 * 3 = 54 miles."
+        },
+        {
+          "status": "fail",
+          "stdout": "Step 1: speed = 8 / 144 = 0.0555555555556 miles per hour. Step 2: distance = 0.0555555555556 * 3 = 0.166666666667 miles."
+        },
+        {
+          "status": "pass",
+          "stdout": "Step 1: speed = 39 / 4 = 9.75 miles per hour. Step 2: distance = 9.75 * 5 = 48.75 miles."
+        },
+        {
+          "status": "fail",
+          "stdout": "Step 1: speed = 4 / 39 = 0.102564102564 miles per hour. Step 2: distance = 0.102564102564 * 5 = 0.512820512821 miles."
+        },
+        {
+          "status": "pass",
+          "stdout": "Step 1: the hardcoded premise says all cats are mammals. Step 2: Tom is a cat. Therefore, Tom is a mammal."
+        },
+        {
+          "status": "fail",
+          "stdout": "Step 1: the hardcoded premise says all cats are mammals. Step 2: Tom is a cat. Therefore, Tom is a mammal."
+        },
+        {
+          "status": "fail",
+          "stdout": "Step 1: the hardcoded premise says all cats are mammals. Step 2: Tom is a cat. Therefore, Tom is a mammal."
+        },
+        {
+          "status": "fail",
+          "stdout": "Step 1: the hardcoded premise says all cats are mammals. Step 2: Tom is a cat. Therefore, Tom is a mammal."
+        },
+        {
+          "status": "fail",
+          "stdout": "No hardcoded reasoning rule matched that problem."
+        },
+        {
+          "status": "fail",
+          "stdout": "No hardcoded reasoning rule matched that problem."
+        },
+        {
+          "status": "fail",
+          "stdout": "No hardcoded reasoning rule matched that problem."
+        },
+        {
+          "status": "pass",
+          "stdout": "IfElse-14GB: local conditionals, zero neural networks.\nType /help for commands or /quit to leave.\nifelse14> Remembered name: Niko\nifelse14> Your name is Niko.\nifelse14> "
+        },
+        {
+          "status": "pass",
+          "stdout": "IfElse-14GB: local conditionals, zero neural networks.\nType /help for commands or /quit to leave.\nifelse14> Remembered name: Ava\nifelse14> Remembered name: Rae\nifelse14> Your name is Rae.\nifelse14> "
+        },
+        {
+          "status": "pass",
+          "stdout": "IfElse-14GB: local conditionals, zero neural networks.\nType /help for commands or /quit to leave.\nifelse14> Remembered name: Ava\nifelse14> Forgot context key: name\nifelse14> I do not remember your name.\nifelse14> "
+        },
+        {
+          "status": "pass",
+          "stdout": "IfElse-14GB: local conditionals, zero neural networks.\nType /help for commands or /quit to leave.\nifelse14> Remembered favorite_color: rust\nifelse14> Your favorite color is rust.\nifelse14> "
+        }
+      ]
+    }
+  ]
+}

@@ -35,6 +35,12 @@ The [source audit](benchmarks14/source_audit.txt) found 22,765,568 unique rule b
 
 Reasoning passed **10 of 10** [family checks](benchmarks/FAMILY.md). The four additional passes over [Foundation](MODEL_CARD.md) correspond to two reasoning examples, a factorial snippet and one name-recall exchange. The suite contains no held-out test of generalization.
 
+## Behavioral evaluation
+
+In the [32-case run](benchmarks/evaluation/README.md), Reasoning matched the four stored facts, six arithmetic results and three parser errors. It passed all four memory sessions. It solved four of four rate problems with distance first and zero of four with time first. It repeated the stored conclusion about Tom for three different subjects and failed all three new relations.
+
+In the [command order test](benchmarks/evaluation/LOCALITY.md), alternating requests between modules 0 and 2,778 caused 127 shard switches. The median 128-command session took 85.79 ms, compared with 16.33 ms for grouped requests.
+
 ## Limits and appropriate use
 
 Use Reasoning to study dynamic loading, explicit routing and finite conversational state. The rate rule assumes miles and hours in a fixed order. Other explanations and snippets come from static tables. The program neither compiles nor tests the snippets it returns. Substring matches can be unrelated to the question. Arithmetic uses floating point.

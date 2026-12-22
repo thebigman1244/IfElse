@@ -31,7 +31,7 @@ One invocation of a module processes **R** rules. At fixed branch count, increas
 
 These are arithmetic means derived from the [recorded loop durations](../benchmarks/family_results.txt), dividing by 500 calls and 100 responses respectively. The direct loop changes input each time. The greeting loop repeats one input and includes text routing and formatting. The two loops visit different modules, so subtracting their means would give a poor estimate of the cost of text handling.
 
-The Reasoning run also pays for a shard change at the start of the direct loop. A workload alternating between two shards would exercise the loader much more often. The shared benchmark does not measure that pattern.
+The Reasoning run also pays for a shard change at the start of the direct loop. A workload alternating between two shards would exercise the loader much more often. A [separate 128-call experiment](../benchmarks/evaluation/LOCALITY.md) held the number of calls to each endpoint fixed. Alternating instead of grouping them raised median session time from 16.33 to 85.79 ms on Reasoning. The corresponding Foundation medians were 5.06 and 5.71 ms.
 
 ## 3 · Working set
 
@@ -48,5 +48,7 @@ The [776-second Foundation build](../benchmarks/3gb_compilation.txt) used two wo
 ## 5 · Capability
 
 The four additional passes in the [ten-case suite](../benchmarks/FAMILY.md) correspond to a factorial snippet, two reasoning rules and recall of a name. They come from the [handwritten engine](../src14/engine.cpp). The generated code supplies the numeric trace. Enlarging that catalog alone cannot teach the engine another syllogism.
+
+The [32-case evaluation](../benchmarks/evaluation/README.md) separates arithmetic from applying a rule under changed wording. Reasoning calculated all four distances correctly when the first quantity was a distance. It missed all four when time came first. Replacing Tom with another subject in the stock syllogism changed none of the three conclusions. These cases test the limits of specific rules. No increase in source size can be credited with reasoning transfer from these results.
 
 A useful next experiment would hold the engine, compiler, seed and shard layout fixed, vary **M** and **R** independently and measure repeated, sequential and random access separately. With just two releases and several changes at once, the results cannot predict accuracy or throughput for IfElse-32GB and IfElse-70GB. Both remain planned.

@@ -2,6 +2,10 @@
 
 ## Repository updates since v2.0.0
 
+- Renamed the repository to IfElse. The model names, release archives and tags are unchanged.
+- Added [32 behavioral cases](benchmarks/evaluation/README.md), [ten rounds of command order measurements](benchmarks/evaluation/LOCALITY.md) and machine-readable results.
+- Added `foundation`, `reasoning` and `--list` to the installer. Both numeric selectors still work.
+
 - Added a [verified macOS installer](install.sh) for both published binaries and a [sparse checkout](docs/INSTALL.md#compact-build) for compact builds.
 - Changed both packagers to refuse an existing output directory so reruns preserve earlier builds.
 - Published a shared [leaderboard](benchmarks/README.md), [scaling analysis](docs/SCALING.md), [dispatch walkthrough](ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md).

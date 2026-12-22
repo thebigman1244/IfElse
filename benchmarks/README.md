@@ -1,10 +1,35 @@
 # Benchmark leaderboard
 
-[Protocol](FAMILY.md) · [Raw family run](family_results.txt) · [Scaling laws](../docs/SCALING.md) · [IfElse](../README.md)
+[Behavioral protocol](evaluation/README.md) · [Raw answers](evaluation/results.json) · [Session timings](evaluation/locality.json) · [Original measurements](family_results.txt)
 
-**Reasoning passed four more checks. Foundation processed 3.50 times as many warm greetings per second.** Both results come from the same sequential comparison of the full macOS ARM64 builds. They answer different questions, so the leaderboard reports them separately.
+## What each engine can do
 
-## Command coverage
+Both releases use a table for fact lookup and a parser for arithmetic. The next nine rows report separate tasks. A correct stored answer earns no credit toward an unseen relation.
+
+| Task | Foundation | Reasoning |
+|:--|--:|--:|
+| Fixed fact lookup | 4/4 | 4/4 |
+| Arithmetic | 6/6 | 6/6 |
+| Invalid expression diagnostics | 3/3 | 3/3 |
+| Session memory | 0/4 | 4/4 |
+| Rate problems, distance first | Unsupported | 4/4 |
+| Same problems, time first | Unsupported | 0/4 |
+| Stored conclusion | Unsupported | 1/1 |
+| Changed subject | Unsupported | 0/3 |
+| Invented relations | Unsupported | 0/3 |
+
+Foundation has no `--reason` option. The evaluator keeps missing commands separate from incorrect replies. For the three changed subjects the Reasoning engine returned the same conclusion about Tom. See the [32 prompts and grading rules](evaluation/README.md) for examples, limitations and commands to evaluate additional launchers.
+
+## Access order
+
+| Median session, 128 calls | Foundation | Reasoning |
+|:--|--:|--:|
+| First module, then last | 5.06 ms | 16.33 ms |
+| Alternating endpoints | 5.71 ms | 85.79 ms |
+
+The [session benchmark](evaluation/LOCALITY.md) includes process startup, input and output. Each cell reports ten trials. The original execution measurements below time the engine directly and come from a different run.
+
+## Original ten-command suite
 
 Ranked by the number of fixed CLI checks passed. Each case has equal weight. The six core checks cover two calculations, one fact, a greeting, catalog dispatch and runtime statistics.
 

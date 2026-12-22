@@ -34,6 +34,12 @@ The [full test](benchmarks/full_test_results.txt) recorded checksum `43956637074
 
 Foundation passed **6 of 10** [family checks](benchmarks/FAMILY.md). The remaining four exercise snippet retrieval, two reasoning prompts and name recall, all outside the Foundation command set. The score measures coverage of those specific requests.
 
+## Behavioral evaluation
+
+In the [32-case run](benchmarks/evaluation/README.md), Foundation matched four stored answers, evaluated six arithmetic expressions and returned all three expected parser errors. It passed none of the four memory sessions. The evaluator marks 15 cases unsupported because the launcher lacks `--reason`.
+
+For 128 interactive catalog commands, [median session time](benchmarks/evaluation/LOCALITY.md) was 5.06 ms with requests grouped by endpoint and 5.71 ms when alternating between modules 0 and 2,381.
+
 ## Limits and appropriate use
 
 Use Foundation for control-flow experiments, build studies and small calculator tasks. Substring matching can return unrelated answers. The [synthetic entries](src/knowledge_catalog.cpp) exercise lookup behavior and have no factual authority. Floating-point results can round. Verify answers independently before relying on them.
