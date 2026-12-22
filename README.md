@@ -44,6 +44,8 @@ The installer checks the archive and runs known-answer tests before moving the m
 
 ## Inside a reply
 
+The launcher prints one line. Here it wraps just before the catalog result.
+
 ```console
 $ ./ifelse-14gb/ifelse-14gb hello
 Hello. You have entered a program made mostly of decisions.

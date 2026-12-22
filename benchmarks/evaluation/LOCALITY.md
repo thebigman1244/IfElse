@@ -9,9 +9,9 @@ A session sends 64 requests to the first module and 64 to the last. Group the re
 
 [Raw timings](locality.json) · [Measurement code](locality.py) · [Loader](../../src14/catalog_dynamic.cpp)
 
-![Foundation keeps one library open. Reasoning maps the first and last modules to separate libraries, 00 and 07.](../../docs/assets/shards.svg)
+![Reasoning switches shards once with 64 requests to each endpoint in sequence. Interleaving the same calls causes 127 switches.](../../docs/assets/order.svg)
 
-The [Foundation loader](../../src/catalog_dynamic.cpp) keeps both functions in one library. Reasoning loads shard 00 for the first module and shard 07 for the last. After the initial load, a grouped session changes shards once. An alternating session changes shards 127 times. The highlighted shard 06 in the figure serves the [greeting example](../../ARCHITECTURE.md) and stays out of this test.
+The [Foundation loader](../../src/catalog_dynamic.cpp) keeps both functions in one library. Reasoning loads shard 00 for the first module and shard 07 for the last. After the initial load, a grouped session changes shards once. An alternating session changes shards 127 times.
 
 ## Method
 
